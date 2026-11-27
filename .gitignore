@@ -1,0 +1,11 @@
+*.vscode/
+*.idea/
+
+*.env
+*.gradle
+bin/
+server/firebase/
+
+**/build/
+!**/src/**/build/
+
