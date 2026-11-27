@@ -1,0 +1,34 @@
+{
+  "common": {
+    "appName": "Oziris",
+    "skipToContent": "Skip to main content",
+    "loading": "Loading…",
+    "tryAgain": "Try again"
+  },
+  "prefs": {
+    "title": "Display settings",
+    "theme": "Theme",
+    "themeSystem": "Match system",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "contrast": "Contrast",
+    "contrastSystem": "Match system",
+    "contrastNormal": "Normal",
+    "contrastMore": "High",
+    "textSize": "Text size",
+    "language": "Language"
+  },
+  "home": {
+    "title": "Rights, obligations and benefits for your profile",
+    "lead": "Oziris compares your circumstances with verified legal rules and shows what may apply to you, why, and which institution to contact."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "backHome": "Go to the home page"
+  },
+  "errors": {
+    "network": "Cannot reach the server. Check your internet connection.",
+    "generic": "Something went wrong. Try again."
+  },
+  "disclaimer": "This information is for guidance only and does not replace the competent institution or legal advice."
+}

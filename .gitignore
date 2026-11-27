@@ -9,3 +9,6 @@ server/firebase/
 **/build/
 !**/src/**/build/
 
+CLAUDE.md
+
+client/CLAUDE.md

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="bg">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f6f7f8" />
+    <meta name="description" content="Oziris показва правата, задълженията и помощите, които може да се отнасят за теб според гражданския ти профил." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Oziris</title>
+    <script>
+      (function () {
+        var prefs = {};
+        try {
+          prefs = JSON.parse(localStorage.getItem("oz-prefs")).state || {};
+        } catch (e) {}
+        var dark = prefs.theme === "dark" ||
+          (prefs.theme !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.style.colorScheme = dark ? "dark" : "light";
+      })();
+    </script>
+  </head>
+  <body style="margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-text); line-height: 1.5; -webkit-font-smoothing: antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
