@@ -7,6 +7,8 @@ import lombok.Setter;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Getter
@@ -33,9 +35,8 @@ public class CitizenProfile {
     @Column(name = "citizenship", nullable = false, length = 16)
     private Citizenship citizenship;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "municipality_id")
-    private Municipality municipality;
+    @Column(name = "region", length = 100)
+    private String region;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "marital_status", length = 16)
@@ -62,20 +63,24 @@ public class CitizenProfile {
     @Column(name = "disability_percentage")
     private Integer disabilityPercentage;
 
-    @Column(name = "monthly_income_per_household_member", precision = 10, scale = 2)
-    private BigDecimal monthlyIncomePerHouseholdMember;
+    @Column(name = "monthly_income", precision = 10, scale = 2)
+    private BigDecimal monthlyIncome;
 
-    @Column(name = "owns_vehicle")
-    private Boolean ownsVehicle;
+    @Column(name = "is_single_parent")
+    private Boolean singleParent;
 
-    @Column(name = "owns_real_estate")
-    private Boolean ownsRealEstate;
+    @Column(name = "expecting_child")
+    private Boolean expectingChild;
 
-    @Column(name = "has_housing_loan")
-    private Boolean hasHousingLoan;
+    @Column(name = "identity_card_expiry_date")
+    private LocalDate identityCardExpiryDate;
 
-    @Column(name = "number_of_children")
-    private Integer numberOfChildren;
+    @Column(name = "children_known", nullable = false)
+    private boolean childrenKnown;
+
+    @OneToMany(mappedBy = "profile", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("id ASC")
+    private List<CitizenChild> children = new ArrayList<>();
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;

@@ -27,6 +27,18 @@ public class MunicipalityService {
     }
 
     @Transactional(readOnly = true)
+    public List<String> regions() {
+        return municipalityRepository.findRegions();
+    }
+
+    @Transactional(readOnly = true)
+    public String validateRegion(String region) {
+        if (region == null) return null;
+        return regions().stream().filter(value -> value.equalsIgnoreCase(region.trim()))
+                .findFirst().orElseThrow(() -> new ResourceNotFoundException("Region not found"));
+    }
+
+    @Transactional(readOnly = true)
     public Municipality getById(Long id) {
         return municipalityRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Municipality not found"));

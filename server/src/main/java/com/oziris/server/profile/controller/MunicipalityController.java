@@ -20,6 +20,11 @@ public class MunicipalityController {
         this.municipalityService = municipalityService;
     }
 
+    @GetMapping("/regions")
+    public ResponseEntity<List<String>> regions() {
+        return ResponseEntity.ok(municipalityService.regions());
+    }
+
     @GetMapping
     public ResponseEntity<List<MunicipalityResponse>> search(
             @RequestParam(required = false) String query

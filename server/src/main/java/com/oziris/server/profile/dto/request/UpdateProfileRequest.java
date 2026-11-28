@@ -1,48 +1,24 @@
 package com.oziris.server.profile.dto.request;
 
-import com.oziris.server.profile.entity.EducationLevel;
-import com.oziris.server.profile.entity.EmploymentStatus;
-import com.oziris.server.profile.entity.MaritalStatus;
-import com.oziris.server.profile.entity.StudentStatus;
-import jakarta.validation.constraints.Digits;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.Positive;
-import jakarta.validation.constraints.PositiveOrZero;
-
+import com.oziris.server.profile.entity.*;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
 
 public record UpdateProfileRequest(
-        @Positive
-        Long municipalityId,
-
+        @Size(max = 100) String region,
         MaritalStatus maritalStatus,
-
         EducationLevel educationLevel,
-
         StudentStatus studentStatus,
-
         EmploymentStatus employmentStatus,
-
         Boolean registeredAtLabourOffice,
-
         Boolean healthInsured,
-
-        @Min(0)
-        @Max(100)
-        Integer disabilityPercentage,
-
-        @PositiveOrZero
-        @Digits(integer = 8, fraction = 2)
-        BigDecimal monthlyIncomePerHouseholdMember,
-
-        Boolean ownsVehicle,
-
-        Boolean ownsRealEstate,
-
-        Boolean hasHousingLoan,
-
-        @Min(0)
-        Integer numberOfChildren
-) {
-}
+        @Min(0) @Max(100) Integer disabilityPercentage,
+        @PositiveOrZero @Digits(integer = 8, fraction = 2) BigDecimal monthlyIncome,
+        Boolean isSingleParent,
+        Boolean expectingChild,
+        LocalDate identityCardExpiryDate,
+        @Size(max = 100) List<@NotNull @Valid ChildRequest> children
+) {}
