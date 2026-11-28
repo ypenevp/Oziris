@@ -61,9 +61,9 @@ export const theme = {
   },
 
   radius: {
-    sm: "0.375rem",
-    md: "0.625rem",
-    lg: "1rem",
+    sm: "0.75rem",
+    md: "1rem",
+    lg: "1.5rem",
     pill: "999px",
   },
 

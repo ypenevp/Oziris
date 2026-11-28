@@ -12,10 +12,3 @@ export function useMediaQuery(query) {
   );
 }
 
-export function useBreakpoint() {
-  const isTablet = useMediaQuery("(min-width: 48em)");
-  const isDesktop = useMediaQuery("(min-width: 64em)");
-  const canHover = useMediaQuery("(hover: hover) and (pointer: fine)");
-
-  return { isMobile: !isTablet, isTablet: isTablet && !isDesktop, isDesktop, canHover };
-}

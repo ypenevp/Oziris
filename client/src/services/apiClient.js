@@ -1,5 +1,7 @@
 import useUIStore from "@/store/UIStore";
-export const API_URL = import.meta.env.VITE_API_URL ?? "";
+import useAuthStore from "@/store/AuthStore";
+
+const API_URL = import.meta.env.VITE_API_URL ?? "";
 
 export class ApiError extends Error {
   constructor(message, { status = 0, data = null, isNetworkError = false } = {}) {
@@ -29,7 +31,34 @@ function errorMessage(data, status) {
   return `Request failed (${status})`;
 }
 
-async function request(method, path, { body, signal, headers } = {}) {
+let refreshPromise = null;
+
+function refreshSession() {
+  if (!refreshPromise) {
+    refreshPromise = runRefresh().finally(() => {
+      refreshPromise = null;
+    });
+  }
+  return refreshPromise;
+}
+
+async function runRefresh() {
+  const { refreshToken, setSession, clearSession } = useAuthStore.getState();
+  if (!refreshToken) return false;
+  try {
+    const tokens = await request("POST", "/api/v1/auth/refresh", { body: { refreshToken }, auth: false });
+    setSession(tokens);
+    return true;
+  } catch (error) {
+    if (error.isNetworkError || error.name === "AbortError") throw error;
+    clearSession();
+    return false;
+  }
+}
+
+async function request(method, path, { body, signal, headers, auth = true } = {}, isRetry = false) {
+  const accessToken = auth ? useAuthStore.getState().accessToken : null;
+
   let response;
   try {
     response = await fetch(`${API_URL}${path}`, {
@@ -38,6 +67,7 @@ async function request(method, path, { body, signal, headers } = {}) {
         Accept: "application/json",
         "Accept-Language": useUIStore.getState().language,
         ...(body !== undefined && { "Content-Type": "application/json" }),
+        ...(accessToken && { Authorization: `Bearer ${accessToken}` }),
         ...headers,
       },
       body: body !== undefined ? JSON.stringify(body) : undefined,
@@ -46,6 +76,11 @@ async function request(method, path, { body, signal, headers } = {}) {
   } catch (error) {
     if (error.name === "AbortError") throw error;
     throw new ApiError("Network error", { isNetworkError: true });
+  }
+
+  if (response.status === 401 && auth && !isRetry && useAuthStore.getState().refreshToken) {
+    const refreshed = await refreshSession();
+    if (refreshed) return request(method, path, { body, signal, headers, auth }, true);
   }
 
   const data = await readBody(response);
