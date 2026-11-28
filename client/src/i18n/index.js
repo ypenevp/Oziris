@@ -4,7 +4,7 @@ import useUIStore from "@/store/UIStore";
 import bg from "./locales/bg.json";
 import en from "./locales/en.json";
 
-export const LANGUAGES = ["bg", "en"];
+const LANGUAGES = ["bg", "en"];
 
 export const INTL_LOCALES = { bg: "bg-BG", en: "en-GB" };
 

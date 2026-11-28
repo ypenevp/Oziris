@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { INTL_LOCALES } from "@/i18n";
 import useUIStore from "@/store/UIStore";
 import { srOnly, theme } from "@/theme/theme";
 
@@ -43,7 +44,7 @@ export default function PreferencesControls() {
   const setTextScale = useUIStore((s) => s.setTextScale);
   const setLanguage = useUIStore((s) => s.setLanguage);
 
-  const percent = new Intl.NumberFormat(language === "en" ? "en-GB" : "bg-BG", { style: "percent" });
+  const percent = new Intl.NumberFormat(INTL_LOCALES[language], { style: "percent" });
 
   return (
     <fieldset style={fieldset}>

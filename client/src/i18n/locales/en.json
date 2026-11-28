@@ -5,6 +5,13 @@
     "loading": "Loading…",
     "tryAgain": "Try again"
   },
+  "nav": {
+    "logout": "Log out",
+    "switchLanguage": "Български",
+    "home": "Home",
+    "profile": "Profile",
+    "main": "Main navigation"
+  },
   "prefs": {
     "title": "Display settings",
     "theme": "Theme",
@@ -18,9 +25,123 @@
     "textSize": "Text size",
     "language": "Language"
   },
+  "brand": {
+    "label": "About Oziris",
+    "title": "The rights, obligations and benefits that may apply to you — in one place.",
+    "fact1": "We explain why a result applies to you.",
+    "fact2": "Every result comes with its legal basis and an official source.",
+    "fact3": "We only ask for the data that is really needed.",
+    "sampleStatus": "May apply to you",
+    "sampleTag": "Example",
+    "sampleTitle": "Tax relief for children",
+    "sampleWhyLabel": "Why you see this",
+    "sampleWhy": "Your profile lists 2 children.",
+    "sampleInstitutionLabel": "Institution",
+    "sampleInstitution": "National Revenue Agency"
+  },
+  "auth": {
+    "summaryTitle_one": "Check the field",
+    "summaryTitle_other": "Check the fields",
+    "fields": {
+      "email": "Email",
+      "emailPlaceholder": "name@example.com",
+      "password": "Password",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "confirmPassword": "Repeat the password",
+      "newPassword": "New password",
+      "confirmNewPassword": "Repeat the new password",
+      "code": "Code from the email",
+      "passwordHint": "Between {{min}} and {{max}} characters.",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password"
+    },
+    "login": {
+      "title": "Log in",
+      "lead": "Log in to see what may apply to you.",
+      "forgot": "Forgot your password?",
+      "submit": "Log in",
+      "submitting": "Logging in…",
+      "noAccount": "No account yet?",
+      "createAccount": "Create an account",
+      "invalid": "Wrong email or password.",
+      "notVerified": "Your email is not confirmed yet.",
+      "verifyNow": "Confirm your email",
+      "passwordChanged": "Your password was changed. Log in with the new password."
+    },
+    "register": {
+      "title": "Create an account",
+      "lead": "It is free. Next you will answer a few questions about yourself.",
+      "terms": "I accept the <terms>Terms of use</terms> and the <privacy>Privacy policy</privacy>.",
+      "submit": "Create an account",
+      "submitting": "Creating…",
+      "haveAccount": "Already have an account?",
+      "login": "Log in",
+      "emailTaken": "An account with this email already exists.",
+      "goToLogin": "Log in to your account"
+    },
+    "verify": {
+      "back": "Change the email",
+      "title": "Confirm your email",
+      "lead": "We sent a 6-digit code to <b>{{email}}</b>. The code is valid for 5 minutes.",
+      "leadNoEmail": "Enter your email and the 6-digit code we sent you. The code is valid for 5 minutes.",
+      "submit": "Confirm",
+      "submitting": "Checking…",
+      "invalidCode": "The code is wrong or has expired. Check your email or ask for a new code.",
+      "resent": "We sent a new code."
+    },
+    "resend": {
+      "prompt": "Didn't get the code?",
+      "action": "Send a new code",
+      "wait": "Send a new code in {{time}}",
+      "sending": "Sending…"
+    },
+    "forgot": {
+      "back": "Back to log in",
+      "title": "Forgot your password",
+      "lead": "Enter your account email and we will send you a 6-digit code for a new password.",
+      "submit": "Send the code",
+      "submitting": "Sending…"
+    },
+    "reset": {
+      "back": "Back",
+      "title": "New password",
+      "lead": "Enter the code we sent to <b>{{email}}</b> and choose a new password.",
+      "leadNoEmail": "Enter your email, the code we sent you and a new password.",
+      "submit": "Save the new password",
+      "submitting": "Saving…"
+    },
+    "welcome": {
+      "title": "Your email is confirmed",
+      "lead": "Your account is ready. Log in to fill in your citizen profile and see what may apply to you.",
+      "login": "Log in"
+    }
+  },
+  "validation": {
+    "emailRequired": "Enter your email.",
+    "emailFormat": "Enter an email like name@example.com.",
+    "firstNameRequired": "Enter your first name.",
+    "lastNameRequired": "Enter your last name.",
+    "nameTooLong": "50 characters at most.",
+    "passwordRequired": "Enter a password.",
+    "passwordLength": "The password must be between 8 and 20 characters.",
+    "confirmRequired": "Repeat the password.",
+    "passwordsMismatch": "The passwords do not match.",
+    "codeLength": "Enter all 6 digits of the code.",
+    "termsRequired": "Accept the terms to continue.",
+    "serverInvalid": "Check this field."
+  },
   "home": {
-    "title": "Rights, obligations and benefits for your profile",
-    "lead": "Oziris compares your circumstances with verified legal rules and shows what may apply to you, why, and which institution to contact."
+    "greeting": "Hello, {{name}}",
+    "greetingNoName": "Hello",
+    "placeholder": "Your dashboard with the rights, obligations and benefits that may apply to you will be here soon."
+  },
+  "legal": {
+    "privacy": "Privacy",
+    "terms": "Terms of use",
+    "privacyTitle": "Privacy policy",
+    "termsTitle": "Terms of use",
+    "pending": "This text is being prepared."
   },
   "notFound": {
     "title": "Page not found",
@@ -28,7 +149,69 @@
   },
   "errors": {
     "network": "Cannot reach the server. Check your internet connection.",
-    "generic": "Something went wrong. Try again."
+    "generic": "Something went wrong. Try again.",
+    "server": "The server is not responding. Try again in a moment.",
+    "tooSoon": "Wait a moment before trying again.",
+    "tooSoonSeconds_one": "Wait {{count}} second before trying again.",
+    "tooSoonSeconds_other": "Wait {{count}} seconds before trying again."
   },
-  "disclaimer": "This information is for guidance only and does not replace the competent institution or legal advice."
+  "disclaimer": "This information is for guidance only and does not replace the competent institution or legal advice.",
+  "citizenProfile": {
+    "title": "My citizen profile",
+    "description": "Add and update the circumstances we will use to find rights and obligations relevant to you.",
+    "back": "Back to home",
+    "open": "Go to my profile",
+    "completion": "{{filled}} of {{total}} details provided",
+    "optional": "All additional fields are optional. You do not have to fill them all in.",
+    "previewTitle": "Temporary profile preview",
+    "previewDescription": "Changes are stored only in this application session, not in a government register or database. Reloading or signing out clears them. Use sample data.",
+    "account": "Account details",
+    "accountLocked": "These details come from your account and cannot be edited here.",
+    "notProvided": "Not provided",
+    "yes": "Yes",
+    "no": "No",
+    "add": "Add details",
+    "edit": "Edit",
+    "save": "Save temporarily",
+    "cancel": "Cancel",
+    "savedPreview": "Changes saved temporarily in this session.",
+    "saveError": "Your changes could not be saved. Check your entries and try again.",
+    "ageValue": "{{age}} years",
+    "sections": {
+      "personal": "Personal circumstances",
+      "family": "Family",
+      "work": "Work and education",
+      "property": "Property"
+    },
+    "fields": {
+      "birthDate": "Date of birth",
+      "age": "Age (calculated)",
+      "gender": "Gender (optional)",
+      "citizenship": "Citizenship",
+      "municipality": "Municipality",
+      "maritalStatus": "Marital status",
+      "childrenCount": "Number of children",
+      "educationStatus": "Education status",
+      "employmentStatus": "Employment status",
+      "hasVehicle": "Owns a vehicle",
+      "hasProperty": "Owns real estate"
+    },
+    "options": {
+      "FEMALE": "Female",
+      "MALE": "Male",
+      "OTHER": "Other",
+      "SINGLE": "Single",
+      "MARRIED": "Married",
+      "DIVORCED": "Divorced",
+      "WIDOWED": "Widowed",
+      "PUPIL": "School pupil",
+      "STUDENT": "Student",
+      "NOT_ENROLLED": "Not currently studying",
+      "EMPLOYED": "Employed",
+      "UNEMPLOYED": "Unemployed",
+      "SELF_EMPLOYED": "Self-employed",
+      "RETIRED": "Retired",
+      "INACTIVE": "Economically inactive"
+    }
+  }
 }
