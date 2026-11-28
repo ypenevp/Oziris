@@ -6,6 +6,7 @@ import com.oziris.server.auth.repository.UserRepository;
 import com.oziris.server.exception.custom.DuplicateResourceException;
 import com.oziris.server.exception.custom.ResourceNotFoundException;
 import com.oziris.server.profile.dto.request.CreateProfileRequest;
+import com.oziris.server.profile.dto.request.ChildRequest;
 import com.oziris.server.profile.dto.request.ProtectedFieldsRequest;
 import com.oziris.server.profile.dto.request.UpdateProfileRequest;
 import com.oziris.server.profile.dto.response.MunicipalityResponse;
@@ -27,7 +28,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@SpringBootTest
+@SpringBootTest(properties = {"app.collection.cron=-", "app.reminders.cron=-", "app.collection.run-on-startup=false", "app.rules.auto-validate=false"})
 @Transactional
 class ProfileServiceTests {
 
@@ -55,69 +56,72 @@ class ProfileServiceTests {
     }
 
     @Test
-    void createsProfileWithMunicipality() {
+    void createsProfileWithRegion() {
         Long userId = createUser();
         MunicipalityResponse municipality = findMunicipality("Варна", "VAR06");
 
-        ProfileResponse response = profileService.createProfile(userId, createRequest(municipality.id()));
+        ProfileResponse response = profileService.createProfile(userId, createRequest(municipality.oblast()));
 
         assertNotNull(response.id());
         assertNotNull(response.updatedAt());
-        assertEquals(municipality, response.municipality());
+        assertEquals(municipality.oblast(), response.region());
 
         entityManager.clear();
 
-        assertEquals(municipality, profileService.getProfile(userId).municipality());
+        assertEquals(municipality.oblast(), profileService.getProfile(userId).region());
     }
 
     @Test
-    void updatesAndClearsMunicipality() {
+    void updatesAndClearsRegion() {
         Long userId = createUser();
         MunicipalityResponse varna = findMunicipality("Варна", "VAR06");
         MunicipalityResponse burgas = findMunicipality("Бургас", "BGS04");
 
         ProfileResponse created = profileService.createProfile(userId, createRequest(null));
-        assertNull(created.municipality());
+        assertNull(created.region());
 
-        ProfileResponse updated = profileService.updateProfile(userId, updateRequest(varna.id()));
-        assertEquals(varna, updated.municipality());
+        ProfileResponse updated = profileService.updateProfile(userId, updateRequest(varna.oblast()));
+        assertEquals(varna.oblast(), updated.region());
         assertEquals(Integer.valueOf(2), updated.numberOfChildren());
+        assertEquals(1, updated.children().getFirst().schoolGrade());
+        assertNull(updated.children().get(1).age());
+        assertEquals(new BigDecimal("500.00"), updated.monthlyIncome());
         assertEquals(created.dateOfBirth(), updated.dateOfBirth());
         assertEquals(created.biologicalSex(), updated.biologicalSex());
         assertEquals(created.citizenship(), updated.citizenship());
 
         entityManager.clear();
 
-        assertEquals(varna, profileService.getProfile(userId).municipality());
-        assertEquals(burgas, profileService.updateProfile(userId, updateRequest(burgas.id())).municipality());
+        assertEquals(varna.oblast(), profileService.getProfile(userId).region());
+        assertEquals(burgas.oblast(), profileService.updateProfile(userId, updateRequest(burgas.oblast())).region());
 
         entityManager.clear();
 
-        assertEquals(burgas, profileService.getProfile(userId).municipality());
-        assertNull(profileService.updateProfile(userId, updateRequest(null)).municipality());
+        assertEquals(burgas.oblast(), profileService.getProfile(userId).region());
+        assertNull(profileService.updateProfile(userId, updateRequest(null)).region());
 
         entityManager.clear();
 
-        assertNull(profileService.getProfile(userId).municipality());
+        assertNull(profileService.getProfile(userId).region());
     }
 
     @Test
-    void rejectsUnknownMunicipalityOnCreate() {
+    void rejectsUnknownRegionOnCreate() {
         Long userId = createUser();
 
         assertThrows(ResourceNotFoundException.class,
-                () -> profileService.createProfile(userId, createRequest(Long.MAX_VALUE)));
+                () -> profileService.createProfile(userId, createRequest("Unknown region")));
     }
 
     @Test
-    void rejectsUnknownMunicipalityOnUpdate() {
+    void rejectsUnknownRegionOnUpdate() {
         Long userId = createUser();
         MunicipalityResponse municipality = findMunicipality("Варна", "VAR06");
 
-        profileService.createProfile(userId, createRequest(municipality.id()));
+        profileService.createProfile(userId, createRequest(municipality.oblast()));
 
         assertThrows(ResourceNotFoundException.class,
-                () -> profileService.updateProfile(userId, updateRequest(Long.MAX_VALUE)));
+                () -> profileService.updateProfile(userId, updateRequest("Unknown region")));
     }
 
     @Test
@@ -152,11 +156,11 @@ class ProfileServiceTests {
     }
 
     @Test
-    void correctsProtectedFieldsWithoutChangingMunicipality() {
+    void correctsProtectedFieldsWithoutChangingRegion() {
         Long userId = createUser();
         MunicipalityResponse municipality = findMunicipality("Варна", "VAR06");
 
-        profileService.createProfile(userId, createRequest(municipality.id()));
+        profileService.createProfile(userId, createRequest(municipality.oblast()));
 
         LocalDate dateOfBirth = LocalDate.now().minusYears(25);
         ProtectedFieldsRequest request = new ProtectedFieldsRequest(dateOfBirth, BiologicalSex.FEMALE, Citizenship.EU);
@@ -165,7 +169,7 @@ class ProfileServiceTests {
         assertEquals(dateOfBirth, corrected.dateOfBirth());
         assertEquals(BiologicalSex.FEMALE, corrected.biologicalSex());
         assertEquals(Citizenship.EU, corrected.citizenship());
-        assertEquals(municipality, corrected.municipality());
+        assertEquals(municipality.oblast(), corrected.region());
     }
 
     private Long createUser() {
@@ -186,14 +190,15 @@ class ProfileServiceTests {
                 .orElseThrow();
     }
 
-    private CreateProfileRequest createRequest(Long municipalityId) {
+    private CreateProfileRequest createRequest(String region) {
         return new CreateProfileRequest(LocalDate.now().minusYears(20), BiologicalSex.MALE,
-                Citizenship.BULGARIAN, municipalityId);
+                Citizenship.BULGARIAN, region);
     }
 
-    private UpdateProfileRequest updateRequest(Long municipalityId) {
-        return new UpdateProfileRequest(municipalityId, MaritalStatus.SINGLE, EducationLevel.SECONDARY,
+    private UpdateProfileRequest updateRequest(String region) {
+        return new UpdateProfileRequest(region, MaritalStatus.SINGLE, EducationLevel.SECONDARY,
                 StudentStatus.UNIVERSITY, EmploymentStatus.NOT_WORKING, false, true,
-                0, new BigDecimal("500.00"), false, false, false, 2);
+                0, new BigDecimal("500.00"), false, false, LocalDate.now().plusMonths(3),
+                List.of(new ChildRequest(LocalDate.now().minusYears(7), 1, null), new ChildRequest(null, null, null)));
     }
 }
