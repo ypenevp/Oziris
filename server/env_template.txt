@@ -15,4 +15,22 @@ REFRESH_EXPIRES_DAYS=
 SUPPORT_EMAIL=
 APP_PASSWORD=
 
+# Government data and local AI
+AUTO_VALIDATE=false
+COLLECTION_RUN_ON_STARTUP=false
+COLLECTION_CRON=0 0 2 * * *
+DISCOVER_SOURCES=true
+MAX_DISCOVERED_SOURCES=30
 
+# Optional overrides (comma-separated official URLs, omit if using defaults):
+# SOCIAL_SOURCE_URLS=https://asp.government.bg/bg/deynosti/sotsialno-podpomagane/semeyni-pomoshti/
+# ADMINISTRATIVE_SOURCE_URLS=https://iisda.government.bg/adm_services/services/service_provision/22991
+
+OLLAMA_URL=http://localhost:11434
+OLLAMA_MODEL=hf.co/INSAIT-Institute/BgGPT-Gemma-3-12B-IT-GGUF:Q4_K_M
+OLLAMA_NUM_CTX=8192
+OLLAMA_CHUNK_CHARS=5000
+OLLAMA_TIMEOUT_SECONDS=600
+
+REMINDERS_ENABLED=true
+REMINDERS_CRON=0 0 9 * * *
