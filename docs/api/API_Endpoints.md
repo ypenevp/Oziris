@@ -2,7 +2,7 @@
 
 REST API reference for the Oziris backend (Spring Boot).
 
-**Jump to:** [General Conventions](#general-conventions) · [Auth Module](#auth-module) · [Actuator](#actuator)
+**Jump to:** [General Conventions](#general-conventions) · [Auth Module](#auth-module) · [Profile Module](#profile-module) · [Municipalities](#municipalities) · [Actuator](#actuator)
 
 ---
 
@@ -29,7 +29,7 @@ All application endpoints use this prefix. Request and response bodies are JSON 
 | Role | Permissions |
 |---|---|
 | `USER` | Default role assigned on registration. Can access endpoints that require authentication but no specific role. |
-| `ADMIN` | Everything `USER` can, plus admin-only endpoints (listing users, deactivating accounts). |
+| `ADMIN` | Everything `USER` can, plus admin-only endpoints (listing users, deactivating accounts, correcting protected profile fields). |
 | `REVIEWER` | Defined in the system. No endpoint is currently restricted to this role. |
 
 ### Authentication
@@ -362,6 +362,217 @@ Empty
 **Response format**
 
 Empty
+
+---
+
+## Profile Module
+
+Citizen profile of the authenticated user: protected personal data and editable general circumstances. Unset optional fields are `null`, meaning "unknown".
+
+**Base URL:** `/api/v1/profile`
+
+### Endpoints Overview
+
+| Method | Full Endpoint URL | Description | Success Status |
+|---|---|---|---|
+| POST | `/api/v1/profile` | Creates the profile of the authenticated user with the protected fields. | `201 Created` |
+| GET | `/api/v1/profile` | Returns the profile of the authenticated user, including calculated age. | `200 OK` |
+| PUT | `/api/v1/profile` | Replaces all editable profile fields. | `200 OK` |
+| PUT | `/api/v1/profile/users/{targetId}/protected-fields` | Corrects the protected fields of a user's profile. | `200 OK` |
+
+### Endpoint Details
+
+| Method | Full Endpoint URL | JWT Required? | Required Role | Paginated? |
+|---|---|---|---|---|
+| POST | `/api/v1/profile` | Yes | None | No |
+| GET | `/api/v1/profile` | Yes | None | No |
+| PUT | `/api/v1/profile` | Yes | None | No |
+| PUT | `/api/v1/profile/users/{targetId}/protected-fields` | Yes | `ADMIN` | No |
+
+### Endpoint Parameters
+
+#### POST `/api/v1/profile`
+
+| Parameter | Location | Type | Required | Description |
+|---|---|---|---|---|
+| `dateOfBirth` | Body | String (`YYYY-MM-DD`) | Yes | Date of birth, must be in the past. |
+| `biologicalSex` | Body | String | Yes | `MALE`, `FEMALE`. |
+| `citizenship` | Body | String | Yes | `BULGARIAN`, `EU`, `NON_EU`. |
+
+**Request format**
+
+```json
+{
+  "dateOfBirth": "1995-04-12",
+  "biologicalSex": "MALE",
+  "citizenship": "BULGARIAN"
+}
+```
+
+**Response format**
+
+The response includes the header `Location: /api/v1/profile`.
+
+```json
+{
+  "id": 1,
+  "dateOfBirth": "1995-04-12",
+  "age": 31,
+  "biologicalSex": "MALE",
+  "citizenship": "BULGARIAN",
+  "municipality": null,
+  "maritalStatus": null,
+  "educationLevel": null,
+  "studentStatus": null,
+  "employmentStatus": null,
+  "registeredAtLabourOffice": null,
+  "healthInsured": null,
+  "disabilityPercentage": null,
+  "monthlyIncomePerHouseholdMember": null,
+  "ownsVehicle": null,
+  "ownsRealEstate": null,
+  "hasHousingLoan": null,
+  "numberOfChildren": null,
+  "updatedAt": "2026-11-28T10:15:30.123Z"
+}
+```
+
+#### GET `/api/v1/profile`
+
+**Request format**
+
+Empty
+
+**Response format**
+
+```json
+{
+  "id": 1,
+  "dateOfBirth": "1995-04-12",
+  "age": 31,
+  "biologicalSex": "MALE",
+  "citizenship": "BULGARIAN",
+  "municipality": {
+    "id": 223,
+    "code": "SOF46",
+    "name": "Столична",
+    "oblast": "София-град"
+  },
+  "maritalStatus": "MARRIED",
+  "educationLevel": "MASTER",
+  "studentStatus": "NONE",
+  "employmentStatus": "EMPLOYED",
+  "registeredAtLabourOffice": false,
+  "healthInsured": true,
+  "disabilityPercentage": null,
+  "monthlyIncomePerHouseholdMember": 850.00,
+  "ownsVehicle": true,
+  "ownsRealEstate": false,
+  "hasHousingLoan": null,
+  "numberOfChildren": 1,
+  "updatedAt": "2026-11-28T10:20:00.000Z"
+}
+```
+
+#### PUT `/api/v1/profile`
+
+All fields are optional. A missing or `null` field is stored as unknown.
+
+| Parameter | Location | Type | Required | Description |
+|---|---|---|---|---|
+| `municipalityId` | Body | Number | No | ID returned by `GET /api/v1/municipalities`; `null` clears the selected municipality. |
+| `maritalStatus` | Body | String | No | `SINGLE`, `MARRIED`, `COHABITING`, `DIVORCED`, `WIDOWED`. |
+| `educationLevel` | Body | String | No | `NONE`, `PRIMARY`, `BASIC`, `SECONDARY`, `BACHELOR`, `MASTER`, `DOCTORATE`. |
+| `studentStatus` | Body | String | No | `NONE`, `SCHOOL`, `UNIVERSITY`. |
+| `employmentStatus` | Body | String | No | `EMPLOYED`, `SELF_EMPLOYED`, `UNEMPLOYED`, `RETIRED`, `NOT_WORKING`. |
+| `registeredAtLabourOffice` | Body | Boolean | No | Registered at the Labour Office. |
+| `healthInsured` | Body | Boolean | No | Has health insurance. |
+| `disabilityPercentage` | Body | Integer | No | Degree of disability, 0–100. |
+| `monthlyIncomePerHouseholdMember` | Body | Number | No | Average monthly income per household member in EUR, ≥ 0, max 2 decimals. |
+| `ownsVehicle` | Body | Boolean | No | Owns a motor vehicle. |
+| `ownsRealEstate` | Body | Boolean | No | Owns real estate. |
+| `hasHousingLoan` | Body | Boolean | No | Has a housing loan. |
+| `numberOfChildren` | Body | Integer | No | Number of children; must be zero or greater. |
+
+**Request format**
+
+```json
+{
+  "municipalityId": 223,
+  "maritalStatus": "MARRIED",
+  "educationLevel": "MASTER",
+  "studentStatus": "NONE",
+  "employmentStatus": "EMPLOYED",
+  "registeredAtLabourOffice": false,
+  "healthInsured": true,
+  "disabilityPercentage": null,
+  "monthlyIncomePerHouseholdMember": 850.00,
+  "ownsVehicle": true,
+  "ownsRealEstate": false,
+  "hasHousingLoan": null,
+  "numberOfChildren": 1
+}
+```
+
+**Response format**
+
+Same structure as `GET /api/v1/profile`.
+
+#### PUT `/api/v1/profile/users/{targetId}/protected-fields`
+
+| Parameter | Location | Type | Required | Description |
+|---|---|---|---|---|
+| `targetId` | Path | Long | Yes | User ID of the profile to correct. |
+| `dateOfBirth` | Body | String (`YYYY-MM-DD`) | Yes | Corrected date of birth, must be in the past. |
+| `biologicalSex` | Body | String | Yes | `MALE`, `FEMALE`. |
+| `citizenship` | Body | String | Yes | `BULGARIAN`, `EU`, `NON_EU`. |
+
+**Request format**
+
+```json
+{
+  "dateOfBirth": "1995-04-21",
+  "biologicalSex": "MALE",
+  "citizenship": "BULGARIAN"
+}
+```
+
+**Response format**
+
+Same structure as `GET /api/v1/profile`.
+
+---
+
+## Municipalities
+
+Authenticated lookup for the municipality selector. Search is by municipality name; returned records include oblast to distinguish similarly named places.
+
+**Base URL:** `/api/v1/municipalities`
+
+| Method | Endpoint | JWT Required? | Description |
+|---|---|---|---|
+| GET | `/api/v1/municipalities` | Yes | Lists all municipalities, optionally filtered by name. |
+
+#### GET `/api/v1/municipalities`
+
+Optional query parameter `query` searches municipality names case-insensitively.
+
+```http
+GET /api/v1/municipalities?query=София
+```
+
+**Response format**
+
+```json
+[
+  {
+    "id": 223,
+    "code": "SOF46",
+    "name": "Столична",
+    "oblast": "София-град"
+  }
+]
+```
 
 ---
 
