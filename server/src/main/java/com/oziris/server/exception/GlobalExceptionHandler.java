@@ -45,6 +45,11 @@ public class GlobalExceptionHandler {
         return buildError(HttpStatus.CONFLICT, ex.getMessage(), req.getRequestURI());
     }
 
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<GeneralErrorResponse> handleInvalidArgument(IllegalArgumentException ex, HttpServletRequest req) {
+        return buildError(HttpStatus.BAD_REQUEST, ex.getMessage(), req.getRequestURI());
+    }
+
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<GeneralErrorResponse> handleRuntime(RuntimeException ex, HttpServletRequest req) {
         log.error("Runtime exception: {}", ex.getMessage(), ex);
