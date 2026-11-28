@@ -1,5 +1,7 @@
 package com.oziris.server.security;
 
+import com.oziris.server.auth.entity.User;
+import com.oziris.server.auth.repository.UserRepository;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
@@ -20,9 +22,11 @@ import java.util.List;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtUtil jwtUtil;
+    private final UserRepository userRepository;
 
-    public JwtAuthenticationFilter(JwtUtil jwtUtil) {
+    public JwtAuthenticationFilter(JwtUtil jwtUtil, UserRepository userRepository) {
         this.jwtUtil = jwtUtil;
+        this.userRepository = userRepository;
     }
 
     @Override
@@ -40,10 +44,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         try {
             Claims claims = jwtUtil.getTokenClaims(token);
             Long userId = jwtUtil.extractUserId(claims);
-            String role = jwtUtil.extractRole(claims);
 
             if (SecurityContextHolder.getContext().getAuthentication() == null) {
-                    SimpleGrantedAuthority authority = new SimpleGrantedAuthority("ROLE_" + role);
+                User user = userRepository.findById(userId).orElse(null);
+
+                if (user != null && user.isActive() && user.isEmailVerf()) {
+                    SimpleGrantedAuthority authority = new SimpleGrantedAuthority("ROLE_" + user.getRole().name());
 
                     UsernamePasswordAuthenticationToken authentication =
                             new UsernamePasswordAuthenticationToken(userId, null, List.of(authority));
@@ -51,10 +57,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                     SecurityContextHolder.getContext().setAuthentication(authentication);
                 }
-            } catch (JwtException | IllegalArgumentException exception) {
-                logger.debug("Invalid JWT token", exception);
             }
-
-            filterChain.doFilter(request, response);
+        } catch (JwtException | IllegalArgumentException exception) {
+            logger.debug("Invalid JWT token", exception);
         }
+
+        filterChain.doFilter(request, response);
     }
+}
