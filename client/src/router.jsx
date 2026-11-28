@@ -4,6 +4,7 @@ import AuthLayout from "@/components/auth/AuthLayout";
 import GuestOnly from "@/components/auth/GuestOnly";
 import RequireAuth from "@/components/auth/RequireAuth";
 import HomePage from "@/pages/HomePage";
+import ProfilePage from "@/pages/ProfilePage";
 import LegalPage from "@/pages/LegalPage";
 import NotFoundPage from "@/pages/NotFoundPage";
 import ForgotPasswordPage from "@/pages/auth/ForgotPasswordPage";
@@ -20,7 +21,10 @@ export const router = createBrowserRouter([
     children: [
       {
         element: <RequireAuth />,
-        children: [{ index: true, element: <HomePage /> }],
+        children: [
+          { index: true, element: <HomePage /> },
+          { path: "profile", element: <ProfilePage /> },
+        ],
       },
       {
         element: <GuestOnly />,

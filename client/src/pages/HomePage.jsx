@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useProfile } from "@/hooks/useProfile";
 import { theme } from "@/theme/theme";
@@ -33,6 +34,9 @@ export default function HomePage() {
       <p style={{ margin: 0, maxWidth: theme.layout.textWidth, fontSize: theme.size.lg, color: theme.textMuted, textWrap: "pretty" }}>
         {t("home.placeholder")}
       </p>
+      <Link to="/profile" className="oz-btn" style={{ display: "inline-flex", alignItems: "center", width: "fit-content", minHeight: theme.layout.tapTarget, padding: `${theme.space.md} ${theme.space.xl}`, background: theme.primary, color: theme.onPrimary, borderRadius: theme.radius.sm, textDecoration: "none", fontWeight: theme.weight.semibold }}>
+        {t("citizenProfile.open")}
+      </Link>
     </section>
   );
 }

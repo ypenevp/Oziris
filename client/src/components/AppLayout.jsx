@@ -1,4 +1,4 @@
-import { Link, Outlet } from "react-router";
+import { Link, NavLink, Outlet } from "react-router";
 import { useTranslation } from "react-i18next";
 import Logo from "@/components/Logo";
 import PreferencesControls from "@/components/PreferencesControls";
@@ -53,6 +53,7 @@ export default function AppLayout() {
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
+          flexWrap: "wrap",
           gap: theme.space.lg,
           padding: `max(${theme.space.md}, env(safe-area-inset-top)) max(${theme.space.xl}, env(safe-area-inset-right)) ${theme.space.md} max(${theme.space.xl}, env(safe-area-inset-left))`,
           background: theme.surface,
@@ -64,8 +65,11 @@ export default function AppLayout() {
         </Link>
 
         <div style={{ display: "flex", alignItems: "center", gap: theme.space.lg, flexWrap: "wrap", justifyContent: "flex-end" }}>
-          {isAuthenticated && profile?.firstName && (
-            <span style={{ fontSize: theme.size.sm, color: theme.textMuted }}>{profile.firstName}</span>
+          {isAuthenticated && (
+            <nav aria-label={t("nav.main")} style={{ display: "flex", flexWrap: "wrap", gap: theme.space.md }}>
+              <NavLink to="/" end style={({ isActive }) => ({ ...textButton, fontWeight: isActive ? theme.weight.semibold : theme.weight.regular })}>{t("nav.home")}</NavLink>
+              <NavLink to="/profile" style={({ isActive }) => ({ ...textButton, fontWeight: isActive ? theme.weight.semibold : theme.weight.regular })}>{t("nav.profile")}</NavLink>
+            </nav>
           )}
           {isAuthenticated && (
             <button type="button" onClick={() => logout.mutate()} disabled={logout.isPending} className="oz-text-btn" style={textButton}>

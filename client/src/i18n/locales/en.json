@@ -7,7 +7,10 @@
   },
   "nav": {
     "logout": "Log out",
-    "switchLanguage": "Български"
+    "switchLanguage": "Български",
+    "home": "Home",
+    "profile": "Profile",
+    "main": "Main navigation"
   },
   "prefs": {
     "title": "Display settings",
@@ -152,5 +155,63 @@
     "tooSoonSeconds_one": "Wait {{count}} second before trying again.",
     "tooSoonSeconds_other": "Wait {{count}} seconds before trying again."
   },
-  "disclaimer": "This information is for guidance only and does not replace the competent institution or legal advice."
+  "disclaimer": "This information is for guidance only and does not replace the competent institution or legal advice.",
+  "citizenProfile": {
+    "title": "My citizen profile",
+    "description": "Add and update the circumstances we will use to find rights and obligations relevant to you.",
+    "back": "Back to home",
+    "open": "Go to my profile",
+    "completion": "{{filled}} of {{total}} details provided",
+    "optional": "All additional fields are optional. You do not have to fill them all in.",
+    "previewTitle": "Temporary profile preview",
+    "previewDescription": "Changes are stored only in this application session, not in a government register or database. Reloading or signing out clears them. Use sample data.",
+    "account": "Account details",
+    "accountLocked": "These details come from your account and cannot be edited here.",
+    "notProvided": "Not provided",
+    "yes": "Yes",
+    "no": "No",
+    "add": "Add details",
+    "edit": "Edit",
+    "save": "Save temporarily",
+    "cancel": "Cancel",
+    "savedPreview": "Changes saved temporarily in this session.",
+    "saveError": "Your changes could not be saved. Check your entries and try again.",
+    "ageValue": "{{age}} years",
+    "sections": {
+      "personal": "Personal circumstances",
+      "family": "Family",
+      "work": "Work and education",
+      "property": "Property"
+    },
+    "fields": {
+      "birthDate": "Date of birth",
+      "age": "Age (calculated)",
+      "gender": "Gender (optional)",
+      "citizenship": "Citizenship",
+      "municipality": "Municipality",
+      "maritalStatus": "Marital status",
+      "childrenCount": "Number of children",
+      "educationStatus": "Education status",
+      "employmentStatus": "Employment status",
+      "hasVehicle": "Owns a vehicle",
+      "hasProperty": "Owns real estate"
+    },
+    "options": {
+      "FEMALE": "Female",
+      "MALE": "Male",
+      "OTHER": "Other",
+      "SINGLE": "Single",
+      "MARRIED": "Married",
+      "DIVORCED": "Divorced",
+      "WIDOWED": "Widowed",
+      "PUPIL": "School pupil",
+      "STUDENT": "Student",
+      "NOT_ENROLLED": "Not currently studying",
+      "EMPLOYED": "Employed",
+      "UNEMPLOYED": "Unemployed",
+      "SELF_EMPLOYED": "Self-employed",
+      "RETIRED": "Retired",
+      "INACTIVE": "Economically inactive"
+    }
+  }
 }
