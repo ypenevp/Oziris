@@ -123,7 +123,6 @@ export default function ResetPasswordPage() {
             id="email"
             label={t("auth.fields.email")}
             type="email"
-            icon="mail"
             placeholder={t("auth.fields.emailPlaceholder")}
             autoComplete="email"
             value={email}
@@ -136,7 +135,6 @@ export default function ResetPasswordPage() {
           id="newPassword"
           label={t("auth.fields.newPassword")}
           type="password"
-          icon="lock"
           hint={t("auth.fields.passwordHint", { min: PASSWORD_MIN, max: PASSWORD_MAX })}
           autoComplete="new-password"
           value={newPassword}
@@ -147,7 +145,6 @@ export default function ResetPasswordPage() {
           id="confirmPassword"
           label={t("auth.fields.confirmNewPassword")}
           type="password"
-          icon="lock"
           autoComplete="new-password"
           value={confirmPassword}
           onChange={setConfirmPassword}

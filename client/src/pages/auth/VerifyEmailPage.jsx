@@ -99,7 +99,6 @@ export default function VerifyEmailPage() {
             id="email"
             label={t("auth.fields.email")}
             type="email"
-            icon="mail"
             placeholder={t("auth.fields.emailPlaceholder")}
             autoComplete="email"
             value={email}

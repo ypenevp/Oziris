@@ -10,6 +10,7 @@ import PrimaryButton from "@/components/PrimaryButton";
 import { useLogin } from "@/hooks/useAuth";
 import { theme } from "@/theme/theme";
 import { apiErrorMessage } from "@/utils/apiErrors";
+import { safeInternalPath } from "@/utils/safeUrl";
 import { emailError, withoutEmpty } from "@/utils/validation";
 
 export default function LoginPage() {
@@ -37,7 +38,7 @@ export default function LoginPage() {
 
     login.mutate(
       { email: trimmed, password },
-      { onSuccess: () => navigate(location.state?.from ?? "/", { replace: true }) }
+      { onSuccess: () => navigate(safeInternalPath(location.state?.from), { replace: true }) }
     );
   };
 
@@ -69,7 +70,6 @@ export default function LoginPage() {
           id="email"
           label={t("auth.fields.email")}
           type="email"
-          icon="mail"
           placeholder={t("auth.fields.emailPlaceholder")}
           autoComplete="email"
           value={email}
@@ -80,26 +80,22 @@ export default function LoginPage() {
           id="password"
           label={t("auth.fields.password")}
           type="password"
-          icon="lock"
           autoComplete="current-password"
           value={password}
           onChange={setPassword}
           error={fieldErrors.password && t(fieldErrors.password)}
         />
 
-        <p style={{ margin: "-0.5rem 0 0", textAlign: "right", fontSize: theme.size.sm }}>
-          <Link to="/forgot-password" state={{ email: email.trim() }} style={{ ...linkStyle, fontWeight: theme.weight.medium }}>
-            {t("auth.login.forgot")}
-          </Link>
-        </p>
-
-        <PrimaryButton loading={login.isPending} loadingLabel={t("auth.login.submitting")}>
+        <PrimaryButton loading={login.isPending} loadingLabel={t("auth.login.submitting")} iconEnd="arrowRight">
           {t("auth.login.submit")}
         </PrimaryButton>
       </form>
 
       <p style={altLineStyle}>
-        {t("auth.login.noAccount")}{" "}
+        <Link to="/forgot-password" state={{ email: email.trim() }} style={linkStyle}>
+          {t("auth.login.forgot")}
+        </Link>
+        <span aria-hidden="true" style={{ margin: `0 ${theme.space.sm}` }}>·</span>
         <Link to="/register" style={linkStyle}>
           {t("auth.login.createAccount")}
         </Link>

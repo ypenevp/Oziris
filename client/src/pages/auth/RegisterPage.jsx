@@ -11,7 +11,6 @@ import PrimaryButton from "@/components/PrimaryButton";
 import { useRegister } from "@/hooks/useAuth";
 import { apiErrorMessage, serverFieldErrors } from "@/utils/apiErrors";
 import {
-  confirmPasswordError,
   emailError,
   nameError,
   newPasswordError,
@@ -20,14 +19,14 @@ import {
   withoutEmpty,
 } from "@/utils/validation";
 
-const ORDER = ["firstName", "lastName", "email", "password", "confirmPassword", "terms"];
+const ORDER = ["firstName", "lastName", "email", "password", "terms"];
 
 export default function RegisterPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const register = useRegister();
 
-  const [values, setValues] = useState({ firstName: "", lastName: "", email: "", password: "", confirmPassword: "" });
+  const [values, setValues] = useState({ firstName: "", lastName: "", email: "", password: "" });
   const [terms, setTerms] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
   const [attempt, setAttempt] = useState(0);
@@ -48,7 +47,6 @@ export default function RegisterPage() {
       lastName: nameError(payload.lastName, "validation.lastNameRequired"),
       email: emailError(payload.email),
       password: newPasswordError(values.password),
-      confirmPassword: confirmPasswordError(values.password, values.confirmPassword),
       terms: terms ? null : "validation.termsRequired",
     });
     setFieldErrors(errors);
@@ -89,7 +87,6 @@ export default function RegisterPage() {
           <TextField
             id="firstName"
             label={t("auth.fields.firstName")}
-            icon="user"
             autoComplete="given-name"
             value={values.firstName}
             onChange={setValue("firstName")}
@@ -108,7 +105,6 @@ export default function RegisterPage() {
           id="email"
           label={t("auth.fields.email")}
           type="email"
-          icon="mail"
           placeholder={t("auth.fields.emailPlaceholder")}
           autoComplete="email"
           value={values.email}
@@ -119,22 +115,11 @@ export default function RegisterPage() {
           id="password"
           label={t("auth.fields.password")}
           type="password"
-          icon="lock"
           hint={t("auth.fields.passwordHint", { min: PASSWORD_MIN, max: PASSWORD_MAX })}
           autoComplete="new-password"
           value={values.password}
           onChange={setValue("password")}
           error={errorText("password")}
-        />
-        <TextField
-          id="confirmPassword"
-          label={t("auth.fields.confirmPassword")}
-          type="password"
-          icon="lock"
-          autoComplete="new-password"
-          value={values.confirmPassword}
-          onChange={setValue("confirmPassword")}
-          error={errorText("confirmPassword")}
         />
         <CheckboxField id="terms" checked={terms} onChange={setTerms} error={errorText("terms")}>
           <Trans
@@ -146,7 +131,7 @@ export default function RegisterPage() {
           />
         </CheckboxField>
 
-        <PrimaryButton loading={register.isPending} loadingLabel={t("auth.register.submitting")}>
+        <PrimaryButton loading={register.isPending} loadingLabel={t("auth.register.submitting")} iconEnd="arrowRight">
           {t("auth.register.submit")}
         </PrimaryButton>
       </form>

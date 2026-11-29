@@ -9,13 +9,13 @@ export const fieldStyle = {
 };
 
 export const labelStyle = {
-  fontSize: theme.size.sm,
-  fontWeight: theme.weight.medium,
+  fontSize: theme.size.md,
+  fontWeight: theme.weight.semibold,
   color: theme.text,
 };
 
 export const formStyle = {
-  marginTop: "1.75rem",
+  marginTop: "2.25rem",
   display: "grid",
   gridTemplateColumns: "minmax(0, 1fr)",
   gap: "1.25rem",
