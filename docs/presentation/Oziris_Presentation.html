@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oziris — Пингвините от Мадагаскар</title>
+<style>
+:root{--paper:#f7f7f7;--white:#fff;--navy:#142d47;--blue:#245bd1;--red:#b3261e;--muted:#4f5d70;--line:#cbd3dc;--soft:#eef0f3;--duration:320ms}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--paper);font-family:Arial,Helvetica,sans-serif;color:var(--navy)}
+body{overscroll-behavior:none}
+#stage{position:fixed;inset:0;display:grid;place-items:center;overflow:hidden}
+#deck{width:1600px;height:900px;position:absolute;transform:scale(var(--scale,1));transform-origin:center;background:var(--paper)}
+h1,h2,h3,h4,p{margin:0}
+
+/* slides & transition */
+.slide{position:absolute;inset:0;padding:72px 88px;display:flex;flex-direction:column;opacity:0;visibility:hidden;pointer-events:none;transform:translateX(24px);transition:opacity var(--duration) ease,transform var(--duration) ease,visibility var(--duration);background:var(--paper);overflow:hidden}
+.slide.active{opacity:1;visibility:visible;pointer-events:auto;transform:none;z-index:2}
+.slide.leaving{visibility:visible;z-index:1;opacity:0;transform:translateX(-24px)}
+.reveal{opacity:0;transform:translateY(12px);visibility:hidden;transition:opacity 260ms ease,transform 260ms ease,visibility 260ms}
+.reveal.shown{opacity:1;transform:none;visibility:visible}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 650ms ease 200ms}
+.shown .draw{stroke-dashoffset:0}
+
+/* type */
+.kicker{font-size:24px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--blue);margin:0 0 19px}
+h2{font-size:64px;line-height:1.08;letter-spacing:-1.5px;font-weight:700}
+.blue{color:var(--blue)}
+.red{color:var(--red)}
+.icon{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.takeaway{font-size:34px;line-height:1.22;font-weight:700}
+
+/* 1 — title */
+.center{align-items:center;justify-content:center;text-align:center}
+.brand{display:flex;flex-direction:column;align-items:center;gap:26px}
+.brand .logo{width:220px;height:220px}
+.wordmark{font-size:154px;font-weight:700;letter-spacing:4px;line-height:1}
+.credit{position:absolute;bottom:56px;left:88px;font-size:28px;font-weight:700}
+
+/* 2 — Elena */
+.elena-layout{display:grid;grid-template-columns:420px minmax(0,1fr);gap:64px;align-items:center;flex:1;margin:24px 0}
+.elena-person{background:var(--white);border:2px solid var(--line);padding:40px 26px;display:flex;align-items:center;flex-direction:column;text-align:center;gap:14px}
+.elena-person .icon{width:130px;height:130px;color:var(--blue);margin-bottom:8px}
+.elena-person h3{font-size:50px;letter-spacing:-1px}
+.elena-person p{font-size:29px;color:var(--muted);line-height:1.25}
+.elena-queries{display:grid;gap:22px}
+.elena-card{background:var(--white);padding:26px 32px;border:2px solid var(--line);border-left:6px solid var(--blue)}
+.elena-card.warn{border-left-color:var(--red)}
+.elena-card.warn .elena-value{margin:16px 0 12px 22px}
+.elena-label{font-size:22px;font-weight:700;letter-spacing:1px;color:var(--muted)}
+.elena-value{font-size:72px;font-weight:700;line-height:1.08;letter-spacing:-1.5px;margin:8px 0}
+.elena-value a{color:inherit;text-decoration:none}
+.elena-card p{font-size:29px;line-height:1.2}
+.circled{position:relative;display:inline-block}
+.circled svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);overflow:visible}
+.elena-takeaway{border-top:3px solid var(--navy);padding-top:22px;font-size:36px;font-weight:700;line-height:1.2}
+
+/* 3 — evidence */
+.evidence-grid{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin:34px 0 24px;flex:1}
+.stat-card{background:var(--white);border:2px solid var(--line);border-top:6px solid var(--red);padding:30px 34px;display:flex;flex-direction:column;justify-content:center;gap:18px}
+.stat-card .year{font-size:22px;font-weight:700;color:var(--muted);letter-spacing:.5px;text-transform:uppercase}
+.stat-card .year a{color:inherit;text-decoration:none}
+.stat-card .number{font-size:100px;font-weight:700;letter-spacing:-3px;color:var(--red);line-height:1}
+.stat-card h3{font-size:33px;line-height:1.16}
+.stat-card p{font-size:25px;line-height:1.22;color:var(--muted)}
+.bar{position:relative;height:30px;background:var(--soft);border:2px solid var(--line)}
+.bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--red);transition:width 900ms ease 200ms}
+.shown .bar i{width:84.4%}
+.people{display:flex;gap:18px;height:30px;align-items:flex-end}
+.people svg{width:40px;height:44px;fill:#b8c0cb}
+.people svg.hit{fill:var(--red)}
+
+/* 4 — pain points */
+.pains{margin-top:36px;display:grid;flex:1;align-content:center}
+.pain{display:grid;grid-template-columns:96px 540px 1fr;align-items:center;gap:24px;min-height:136px;border-bottom:2px solid var(--line)}
+.pain:last-child{border-bottom:0}
+.pain .n{font-size:46px;color:var(--blue);font-weight:700}
+.pain h3{font-size:40px;letter-spacing:-.5px}
+.pain p{font-size:32px;color:var(--muted);line-height:1.25}
+
+/* 5 — solution */
+.solution-copy{font-size:34px;line-height:1.3;max-width:1320px;margin-top:22px}
+.solution-flow{display:grid;grid-template-columns:400px 84px 340px 84px 1fr;align-items:center;flex:1;margin-top:30px}
+.flow-column>h3{font-size:24px;letter-spacing:1.8px;text-transform:uppercase;margin-bottom:18px;color:var(--muted)}
+.profile-box{background:var(--white);border:2px solid var(--line);padding:14px 28px}
+.profile-row{padding:15px 0;border-bottom:2px solid var(--line);font-size:30px;font-weight:700}
+.profile-row:last-child{border:0}
+.arrow{font-size:64px;line-height:1;text-align:center;color:var(--blue)}
+.engine{background:var(--navy);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:40px 22px;min-height:270px;text-align:center}
+.engine .logo{width:96px;height:96px}
+.engine strong{font-size:50px;letter-spacing:2px}
+.engine p{font-size:26px}
+.results{display:grid;gap:12px}
+.result{display:flex;align-items:center;padding:18px 24px;background:var(--white);border-left:6px solid var(--blue);font-weight:700;font-size:31px;min-height:80px}
+
+/* 6 — features journey */
+.journey{display:grid;grid-template-columns:345px minmax(0,1fr);gap:55px;margin-top:40px;flex:1;min-height:0}
+.journey-rail{border-right:2px solid var(--line);display:flex;flex-direction:column;justify-content:center;gap:30px;padding:24px 30px 24px 0;height:550px;align-self:center}
+.journey-item{display:grid;grid-template-columns:58px 1fr;align-items:center;gap:18px;min-height:89px;font-size:30px;line-height:1.15;font-weight:700;color:var(--muted);transition:color 200ms}
+.journey-number{width:58px;height:58px;border:2px solid var(--line);border-radius:50%;display:grid;place-items:center;font-size:28px;font-weight:700;transition:background 200ms,color 200ms,border-color 200ms}
+.journey-item.selected{color:var(--blue)}
+.journey-item.selected .journey-number{background:var(--blue);color:#fff;border-color:var(--blue)}
+.journey-content{min-width:0;padding-top:4px}
+.screen{display:none}
+.screen.on{display:block;animation:enter 260ms ease both}
+@keyframes enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.journey-heading{font-size:40px;line-height:1.16;letter-spacing:-.8px;margin:0 0 24px}
+.journey-card{border:2px solid var(--line);background:var(--white)}
+.journey-card-head{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:20px 27px;font-size:30px;font-weight:700;background:var(--soft);border-bottom:2px solid var(--line)}
+.sample-label{font-size:22px;color:var(--blue);font-weight:700}
+.journey-card-body{padding:27px}
+.journey-profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.journey-field{border:2px solid var(--line);padding:20px;min-height:108px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.journey-field.fixed{background:var(--soft)}
+.journey-field small{font-size:23px;color:var(--muted)}
+.journey-field strong{font-size:30px;line-height:1.15}
+.journey-note{font-size:26px;color:var(--muted);line-height:1.3;margin-top:22px}
+.journey-note.strong{color:var(--blue);font-weight:700}
+.journey-rule{padding:28px}
+.journey-rule+.journey-rule{border-top:2px solid var(--line)}
+.journey-rule h4{font-size:32px;margin:0 0 10px;line-height:1.13}
+.journey-rule p{font-size:27px;color:var(--muted);line-height:1.28}
+.source-marker{display:block;color:var(--blue);font-size:24px;font-weight:700;text-decoration:underline;text-underline-offset:4px;margin-top:12px}
+.journey-calendar-wrap{display:grid;grid-template-columns:2.05fr 1fr;align-items:center;gap:24px}
+.journey-calendar-days{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:7px 3px;padding:18px 18px 22px}
+.journey-calendar-days span{height:44px;display:grid;place-items:center;font-size:25px;line-height:1}
+.journey-calendar-days .weekday{font-size:22px;font-weight:700;color:var(--muted)}
+.journey-calendar-days .today{border:2px solid var(--blue);color:var(--blue);font-weight:700}
+.journey-calendar-days .due{background:var(--red);color:#fff;font-weight:700}
+.journey-reminder{background:var(--white);border:2px solid var(--line);border-left:6px solid var(--blue);padding:26px 22px}
+.journey-reminder .icon{width:52px;height:52px;color:var(--blue);margin-bottom:16px}
+.journey-reminder h4{font-size:30px;margin:0 0 12px}
+.journey-reminder p{font-size:25px;line-height:1.3}
+.journey-compare{display:grid;grid-template-columns:1fr 67px 1fr;align-items:center;gap:14px}
+.journey-scenario{border:2px solid var(--line);background:var(--white);padding:26px 26px 30px;min-height:310px;display:flex;flex-direction:column}
+.journey-scenario.future{border:3px solid var(--blue)}
+.journey-scenario .label{font-size:24px;font-weight:700;color:var(--muted);letter-spacing:.8px;text-transform:uppercase}
+.journey-scenario.future .label{color:var(--blue)}
+.journey-scenario .icon{width:54px;height:54px;margin-top:22px;color:var(--navy)}
+.journey-scenario-row{display:flex;justify-content:space-between;align-items:center;gap:15px;font-size:28px;margin-top:20px;padding-bottom:20px;border-bottom:2px solid var(--line)}
+.journey-scenario-row strong{font-size:34px}
+.scenario-result{font-size:28px;line-height:1.25;font-weight:700;margin-top:22px}
+.journey-scenario.future .scenario-result,.journey-scenario.future .journey-scenario-row strong{color:var(--blue)}
+.journey-arrow{font-size:56px;text-align:center;color:var(--blue)}
+
+/* 7 — Elena result */
+.case-cards{display:grid;grid-template-columns:1fr 1fr;gap:30px;flex:1;align-content:center;margin:28px 0 22px}
+.resultcard{background:var(--white);border:2px solid var(--line);border-top:6px solid var(--blue);padding:30px 34px;display:flex;flex-direction:column;gap:12px;min-height:420px}
+.resultcard.obl{border-top-color:var(--red)}
+.category{font-size:22px;font-weight:700;letter-spacing:1px;color:var(--blue)}
+.obl .category{color:var(--red)}
+.resultcard h3{font-size:40px;line-height:1.15}
+.resultcard p{font-size:27px;color:var(--muted)}
+.deadline-label{font-size:24px;color:var(--muted);margin-top:14px}
+.datebig{font-size:64px;line-height:1.05;font-weight:700;color:var(--blue);letter-spacing:-1px}
+.obl .datebig{color:var(--red)}
+.source-link{font-size:23px;color:var(--blue);text-decoration:underline;text-underline-offset:3px;margin-top:6px}
+
+/* 8 — architecture */
+.s6 h2{font-size:60px}
+.sysmap{display:block;margin-top:18px;overflow:visible}
+.sysmap .frame{fill:#fff;stroke:#e3e7ed;stroke-width:2;filter:url(#sh);transition:stroke 200ms}
+.sysmap .t{font-size:29px;font-weight:700;fill:#0f172a}
+.sysmap .sub{font-size:24px;fill:#1f2937}
+.sysmap .lbl{font-family:Consolas,"Cascadia Mono","Courier New",monospace;font-size:22px;fill:#111827}
+.sysmap .ln{fill:none;stroke:#2563eb;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.sysmap .line{fill:none;stroke:#cdd5df;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#ag)}
+.sysmap .dotted .line{stroke:#2563eb;stroke-width:4;stroke-dasharray:0 11;marker-end:url(#ab)}
+.sysmap .d-fwd{fill:#2563eb}.sysmap .d-back{fill:#111827}.sysmap .d-ai{fill:#dc2626}
+.sysmap .badge{fill:#fff;stroke:#2563eb;stroke-width:3}
+.sysmap .badge-ico path,.sysmap .badge-ico circle{fill:none;stroke:#2563eb;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.sysmap .chip{fill:#e8effd}
+.sysmap .chip-t{font-family:Consolas,"Cascadia Mono","Courier New",monospace;font-size:22px;fill:#2563eb}
+.sysmap .pers{fill:#2563eb}
+.sysmap .node,.sysmap .edge{transition:opacity 250ms ease}
+#sf-path{fill:none;stroke:#0f172a;stroke-width:3.5;stroke-linejoin:round;opacity:0;transition:d 450ms ease,opacity 250ms ease}
+#sf-tag{opacity:0;transition:transform 450ms ease,opacity 250ms ease}
+#sf-tag circle{fill:#0f172a}#sf-tag text{font-size:26px;font-weight:700;fill:#fff}
+.sysmap.stepping #sf-path,.sysmap.stepping #sf-tag{opacity:1}
+.sysmap .dev-body{fill:#111827}.sysmap .dev-screen{fill:#9ec1ff}
+.lg-spring{fill:#6db33f}.lg-pg{fill:#4169e1}.lg-react{fill:#087ea4}.lg-ollama{fill:#000}.lg-gmail{fill:#ea4335}.lg-flyway{fill:#cc0200}
+.archstatus{display:flex;gap:22px;align-items:baseline;margin-top:20px;padding-top:16px;border-top:2px solid var(--line);min-height:56px}
+.archstatus strong{font-size:30px;color:var(--blue);white-space:nowrap}
+.archstatus p{font-size:28px;line-height:1.2}
+
+/* 9 — demo */
+.demo-art{position:absolute;inset:0;width:100%;height:100%;opacity:.12;pointer-events:none}
+.demotitle{position:relative;font-size:184px;letter-spacing:12px;font-weight:700;line-height:1.15}
+.demotitle a{display:inline-block;color:var(--navy);text-decoration:none;background:var(--paper);padding:10px 44px;border-bottom:8px solid var(--blue)}
+.demotitle a:hover,.demotitle a:focus-visible{color:var(--blue);outline:none}
+.demo-note{font-size:30px;line-height:1.3;position:relative;color:var(--muted);background:var(--paper);padding:12px 25px;margin-top:24px}
+
+/* 10 — thanks */
+.endquote{font-size:79px;line-height:1.13;font-weight:700;letter-spacing:-2px;max-width:1390px}
+.thanks{margin-top:56px;font-size:40px;color:var(--muted)}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+<defs>
+<symbol id="oz" viewBox="0 0 32 32"><g fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12C8.5 1.7 23.5 1.7 29.5 12C23.5 22.3 8.5 22.3 2.5 12Z" stroke="#142d47"/><circle cx="16" cy="12" r="4.6" stroke="#245bd1"/><path d="M16 19.7V26.6M20.6 19.4C21 23 23 25.2 26.4 26.4" stroke="#142d47"/></g><circle cx="16" cy="12" r="1.9" fill="#245bd1"/></symbol>
+<symbol id="oz-white" viewBox="0 0 32 32"><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12C8.5 1.7 23.5 1.7 29.5 12C23.5 22.3 8.5 22.3 2.5 12Z"/><circle cx="16" cy="12" r="4.6"/><path d="M16 19.7V26.6M20.6 19.4C21 23 23 25.2 26.4 26.4"/></g><circle cx="16" cy="12" r="1.9" fill="#fff"/></symbol>
+<symbol id="person" viewBox="0 0 48 48"><circle cx="24" cy="13" r="9"/><path d="M6 43v-4c0-10 8-15 18-15s18 5 18 15v4"/></symbol>
+<symbol id="pfill" viewBox="0 0 40 44"><circle cx="20" cy="10" r="8.5"/><path d="M3 43c0-10 7.6-17.5 17-17.5S37 33 37 43z"/></symbol>
+<symbol id="family" viewBox="0 0 48 48"><circle cx="17" cy="12" r="6"/><circle cx="34" cy="16" r="5"/><path d="M5 39v-7c0-8 5-13 12-13s12 5 12 13v7m3-16c7 0 11 4 11 10v6"/></symbol>
+<symbol id="bank" viewBox="0 0 48 48"><path d="m4 17 20-12 20 12H4zm3 25h34M9 37h30M13 20v15m11-15v15m11-15v15"/></symbol>
+<symbol id="calendar" viewBox="0 0 48 48"><rect x="5" y="9" width="38" height="34" rx="2"/><path d="M5 19h38M15 4v10M33 4v10m-18 16h6m6 0h6m-18 7h6"/></symbol>
+<symbol id="mail" viewBox="0 0 48 48"><rect x="3" y="9" width="42" height="30" rx="3"/><path d="M5 12l19 15 19-15"/></symbol>
+<symbol id="l-spring" viewBox="0 0 24 24"><path d="m23.693 10.7058-4.73-8.1844c-.4094-.7106-1.4166-1.2942-2.2402-1.2942H7.2725c-.819 0-1.8308.5836-2.2402 1.2942L.307 10.7058c-.4095.7106-.4095 1.873 0 2.5837l4.7252 8.189c.4094.7107 1.4166 1.2943 2.2402 1.2943h9.455c.819 0 1.826-.5836 2.2402-1.2942l4.7252-8.189c.4095-.7107.4095-1.8732 0-2.5838zM10.9763 5.7547c0-.5365.4377-.9742.9742-.9742s.9742.4377.9742.9742v5.8217c0 .5366-.4377.9742-.9742.9742s-.9742-.4376-.9742-.9742zm.9742 12.4294c-3.6427 0-6.6077-2.965-6.6077-6.6077.0047-2.0896.993-4.0521 2.6685-5.304a.8657.8657 0 0 1 1.2142.1788.8657.8657 0 0 1-.1788 1.2143c-2.1602 1.6048-2.612 4.6592-1.0072 6.8194 1.6049 2.1603 4.6593 2.612 6.8195 1.0072 1.2378-.9177 1.9673-2.372 1.9673-3.9157a4.8972 4.8972 0 0 0-1.9861-3.925c-.386-.2824-.466-.8284-.1836-1.2143.2824-.386.8283-.466 1.2143-.1835 1.6895 1.2471 2.6826 3.2238 2.6873 5.3228 0 3.6474-2.965 6.6077-6.6077 6.6077z"/></symbol>
+<symbol id="l-pg" viewBox="0 0 24 24"><path d="M23.5594 14.7228a.5269.5269 0 0 0-.0563-.1191c-.139-.2632-.4768-.3418-1.0074-.2321-1.6533.3411-2.2935.1312-2.5256-.0191 1.342-2.0482 2.445-4.522 3.0411-6.8297.2714-1.0507.7982-3.5237.1222-4.7316a1.5641 1.5641 0 0 0-.1509-.235C21.6931.9086 19.8007.0248 17.5099.0005c-1.4947-.0158-2.7705.3461-3.1161.4794a9.449 9.449 0 0 0-.5159-.0816 8.044 8.044 0 0 0-1.3114-.1278c-1.1822-.0184-2.2038.2642-3.0498.8406-.8573-.3211-4.7888-1.645-7.2219.0788C.9359 2.1526.3086 3.8733.4302 6.3043c.0409.818.5069 3.334 1.2423 5.7436.4598 1.5065.9387 2.7019 1.4334 3.582.553.9942 1.1259 1.5933 1.7143 1.7895.4474.1491 1.1327.1441 1.8581-.7279.8012-.9635 1.5903-1.8258 1.9446-2.2069.4351.2355.9064.3625 1.39.3772a.0569.0569 0 0 0 .0004.0041 11.0312 11.0312 0 0 0-.2472.3054c-.3389.4302-.4094.5197-1.5002.7443-.3102.064-1.1344.2339-1.1464.8115-.0025.1224.0329.2309.0919.3268.2269.4231.9216.6097 1.015.6331 1.3345.3335 2.5044.092 3.3714-.6787-.017 2.231.0775 4.4174.3454 5.0874.2212.5529.7618 1.9045 2.4692 1.9043.2505 0 .5263-.0291.8296-.0941 1.7819-.3821 2.5557-1.1696 2.855-2.9059.1503-.8707.4016-2.8753.5388-4.1012.0169-.0703.0357-.1207.057-.1362.0007-.0005.0697-.0471.4272.0307a.3673.3673 0 0 0 .0443.0068l.2539.0223.0149.001c.8468.0384 1.9114-.1426 2.5312-.4308.6438-.2988 1.8057-1.0323 1.5951-1.6698zM2.371 11.8765c-.7435-2.4358-1.1779-4.8851-1.2123-5.5719-.1086-2.1714.4171-3.6829 1.5623-4.4927 1.8367-1.2986 4.8398-.5408 6.108-.13-.0032.0032-.0066.0061-.0098.0094-2.0238 2.044-1.9758 5.536-1.9708 5.7495-.0002.0823.0066.1989.0162.3593.0348.5873.0996 1.6804-.0735 2.9184-.1609 1.1504.1937 2.2764.9728 3.0892.0806.0841.1648.1631.2518.2374-.3468.3714-1.1004 1.1926-1.9025 2.1576-.5677.6825-.9597.5517-1.0886.5087-.3919-.1307-.813-.5871-1.2381-1.3223-.4796-.839-.9635-2.0317-1.4155-3.5126zm6.0072 5.0871c-.1711-.0428-.3271-.1132-.4322-.1772.0889-.0394.2374-.0902.4833-.1409 1.2833-.2641 1.4815-.4506 1.9143-1.0002.0992-.126.2116-.2687.3673-.4426a.3549.3549 0 0 0 .0737-.1298c.1708-.1513.2724-.1099.4369-.0417.156.0646.3078.26.3695.4752.0291.1016.0619.2945-.0452.4444-.9043 1.2658-2.2216 1.2494-3.1676 1.0128zm2.094-3.988-.0525.141c-.133.3566-.2567.6881-.3334 1.003-.6674-.0021-1.3168-.2872-1.8105-.8024-.6279-.6551-.9131-1.5664-.7825-2.5004.1828-1.3079.1153-2.4468.079-3.0586-.005-.0857-.0095-.1607-.0122-.2199.2957-.2621 1.6659-.9962 2.6429-.7724.4459.1022.7176.4057.8305.928.5846 2.7038.0774 3.8307-.3302 4.7363-.084.1866-.1633.3629-.2311.5454zm7.3637 4.5725c-.0169.1768-.0358.376-.0618.5959l-.146.4383a.3547.3547 0 0 0-.0182.1077c-.0059.4747-.054.6489-.115.8693-.0634.2292-.1353.4891-.1794 1.0575-.11 1.4143-.8782 2.2267-2.4172 2.5565-1.5155.3251-1.7843-.4968-2.0212-1.2217a6.5824 6.5824 0 0 0-.0769-.2266c-.2154-.5858-.1911-1.4119-.1574-2.5551.0165-.5612-.0249-1.9013-.3302-2.6462.0044-.2932.0106-.5909.019-.8918a.3529.3529 0 0 0-.0153-.1126 1.4927 1.4927 0 0 0-.0439-.208c-.1226-.4283-.4213-.7866-.7797-.9351-.1424-.059-.4038-.1672-.7178-.0869.067-.276.1831-.5875.309-.9249l.0529-.142c.0595-.16.134-.3257.213-.5012.4265-.9476 1.0106-2.2453.3766-5.1772-.2374-1.0981-1.0304-1.6343-2.2324-1.5098-.7207.0746-1.3799.3654-1.7088.5321a5.6716 5.6716 0 0 0-.1958.1041c.0918-1.1064.4386-3.1741 1.7357-4.4823a4.0306 4.0306 0 0 1 .3033-.276.3532.3532 0 0 0 .1447-.0644c.7524-.5706 1.6945-.8506 2.802-.8325.4091.0067.8017.0339 1.1742.081 1.939.3544 3.2439 1.4468 4.0359 2.3827.8143.9623 1.2552 1.9315 1.4312 2.4543-1.3232-.1346-2.2234.1268-2.6797.779-.9926 1.4189.543 4.1729 1.2811 5.4964.1353.2426.2522.4522.2889.5413.2403.5825.5515.9713.7787 1.2552.0696.087.1372.1714.1885.245-.4008.1155-1.1208.3825-1.0552 1.717-.0123.1563-.0423.4469-.0834.8148-.0461.2077-.0702.4603-.0994.7662zm.8905-1.6211c-.0405-.8316.2691-.9185.5967-1.0105a2.8566 2.8566 0 0 0 .135-.0406 1.202 1.202 0 0 0 .1342.103c.5703.3765 1.5823.4213 3.0068.1344-.2016.1769-.5189.3994-.9533.6011-.4098.1903-1.0957.333-1.7473.3636-.7197.0336-1.0859-.0807-1.1721-.151zm.5695-9.2712c-.0059.3508-.0542.6692-.1054 1.0017-.055.3576-.112.7274-.1264 1.1762-.0142.4368.0404.8909.0932 1.3301.1066.887.216 1.8003-.2075 2.7014a3.5272 3.5272 0 0 1-.1876-.3856c-.0527-.1276-.1669-.3326-.3251-.6162-.6156-1.1041-2.0574-3.6896-1.3193-4.7446.3795-.5427 1.3408-.5661 2.1781-.463zm.2284 7.0137a12.3762 12.3762 0 0 0-.0853-.1074l-.0355-.0444c.7262-1.1995.5842-2.3862.4578-3.4385-.0519-.4318-.1009-.8396-.0885-1.2226.0129-.4061.0666-.7543.1185-1.0911.0639-.415.1288-.8443.1109-1.3505.0134-.0531.0188-.1158.0118-.1902-.0457-.4855-.5999-1.938-1.7294-3.253-.6076-.7073-1.4896-1.4972-2.6889-2.0395.5251-.1066 1.2328-.2035 2.0244-.1859 2.0515.0456 3.6746.8135 4.8242 2.2824a.908.908 0 0 1 .0667.1002c.7231 1.3556-.2762 6.2751-2.9867 10.5405zm-8.8166-6.1162c-.025.1794-.3089.4225-.6211.4225a.5821.5821 0 0 1-.0809-.0056c-.1873-.026-.3765-.144-.5059-.3156-.0458-.0605-.1203-.178-.1055-.2844.0055-.0401.0261-.0985.0925-.1488.1182-.0894.3518-.1226.6096-.0867.3163.0441.6426.1938.6113.4186zm7.9305-.4114c.0111.0792-.049.201-.1531.3102-.0683.0717-.212.1961-.4079.2232a.5456.5456 0 0 1-.075.0052c-.2935 0-.5414-.2344-.5607-.3717-.024-.1765.2641-.3106.5611-.352.297-.0414.6111.0088.6356.1851z"/></symbol>
+<symbol id="l-react" viewBox="0 0 24 24"><path d="M14.23 12.004a2.236 2.236 0 0 1-2.235 2.236 2.236 2.236 0 0 1-2.236-2.236 2.236 2.236 0 0 1 2.235-2.236 2.236 2.236 0 0 1 2.236 2.236zm2.648-10.69c-1.346 0-3.107.96-4.888 2.622-1.78-1.653-3.542-2.602-4.887-2.602-.41 0-.783.093-1.106.278-1.375.793-1.683 3.264-.973 6.365C1.98 8.917 0 10.42 0 12.004c0 1.59 1.99 3.097 5.043 4.03-.704 3.113-.39 5.588.988 6.38.32.187.69.275 1.102.275 1.345 0 3.107-.96 4.888-2.624 1.78 1.654 3.542 2.603 4.887 2.603.41 0 .783-.09 1.106-.275 1.374-.792 1.683-3.263.973-6.365C22.02 15.096 24 13.59 24 12.004c0-1.59-1.99-3.097-5.043-4.032.704-3.11.39-5.587-.988-6.38-.318-.184-.688-.277-1.092-.278zm-.005 1.09v.006c.225 0 .406.044.558.127.666.382.955 1.835.73 3.704-.054.46-.142.945-.25 1.44-.96-.236-2.006-.417-3.107-.534-.66-.905-1.345-1.727-2.035-2.447 1.592-1.48 3.087-2.292 4.105-2.295zm-9.77.02c1.012 0 2.514.808 4.11 2.28-.686.72-1.37 1.537-2.02 2.442-1.107.117-2.154.298-3.113.538-.112-.49-.195-.964-.254-1.42-.23-1.868.054-3.32.714-3.707.19-.09.4-.127.563-.132zm4.882 3.05c.455.468.91.992 1.36 1.564-.44-.02-.89-.034-1.345-.034-.46 0-.915.01-1.36.034.44-.572.895-1.096 1.345-1.565zM12 8.1c.74 0 1.477.034 2.202.093.406.582.802 1.203 1.183 1.86.372.64.71 1.29 1.018 1.946-.308.655-.646 1.31-1.013 1.95-.38.66-.773 1.288-1.18 1.87-.728.063-1.466.098-2.21.098-.74 0-1.477-.035-2.202-.093-.406-.582-.802-1.204-1.183-1.86-.372-.64-.71-1.29-1.018-1.946.303-.657.646-1.313 1.013-1.954.38-.66.773-1.286 1.18-1.868.728-.064 1.466-.098 2.21-.098zm-3.635.254c-.24.377-.48.763-.704 1.16-.225.39-.435.782-.635 1.174-.265-.656-.49-1.31-.676-1.947.64-.15 1.315-.283 2.015-.386zm7.26 0c.695.103 1.365.23 2.006.387-.18.632-.405 1.282-.66 1.933-.2-.39-.41-.783-.64-1.174-.225-.392-.465-.774-.705-1.146zm3.063.675c.484.15.944.317 1.375.498 1.732.74 2.852 1.708 2.852 2.476-.005.768-1.125 1.74-2.857 2.475-.42.18-.88.342-1.355.493-.28-.958-.646-1.956-1.1-2.98.45-1.017.81-2.01 1.085-2.964zm-13.395.004c.278.96.645 1.957 1.1 2.98-.45 1.017-.812 2.01-1.086 2.964-.484-.15-.944-.318-1.37-.5-1.732-.737-2.852-1.706-2.852-2.474 0-.768 1.12-1.742 2.852-2.476.42-.18.88-.342 1.356-.494zm11.678 4.28c.265.657.49 1.312.676 1.948-.64.157-1.316.29-2.016.39.24-.375.48-.762.705-1.158.225-.39.435-.788.636-1.18zm-9.945.02c.2.392.41.783.64 1.175.23.39.465.772.705 1.143-.695-.102-1.365-.23-2.006-.386.18-.63.406-1.282.66-1.933zM17.92 16.32c.112.493.2.968.254 1.423.23 1.868-.054 3.32-.714 3.708-.147.09-.338.128-.563.128-1.012 0-2.514-.807-4.11-2.28.686-.72 1.37-1.536 2.02-2.44 1.107-.118 2.154-.3 3.113-.54zm-11.83.01c.96.234 2.006.415 3.107.532.66.905 1.345 1.727 2.035 2.446-1.595 1.483-3.092 2.295-4.11 2.295-.22-.005-.406-.05-.553-.132-.666-.38-.955-1.834-.73-3.703.054-.46.142-.944.25-1.438zm4.56.64c.44.02.89.034 1.345.034.46 0 .915-.01 1.36-.034-.44.572-.895 1.095-1.345 1.565-.455-.47-.91-.993-1.36-1.565z"/></symbol>
+<symbol id="l-ollama" viewBox="0 0 24 24"><path d="M16.361 10.26a.894.894 0 0 0-.558.47l-.072.148.001.207c0 .193.004.217.059.353.076.193.152.312.291.448.24.238.51.3.872.205a.86.86 0 0 0 .517-.436.752.752 0 0 0 .08-.498c-.064-.453-.33-.782-.724-.897a1.06 1.06 0 0 0-.466 0zm-9.203.005c-.305.096-.533.32-.65.639a1.187 1.187 0 0 0-.06.52c.057.309.31.59.598.667.362.095.632.033.872-.205.14-.136.215-.255.291-.448.055-.136.059-.16.059-.353l.001-.207-.072-.148a.894.894 0 0 0-.565-.472 1.02 1.02 0 0 0-.474.007Zm4.184 2c-.131.071-.223.25-.195.383.031.143.157.288.353.407.105.063.112.072.117.136.004.038-.01.146-.029.243-.02.094-.036.194-.036.222.002.074.07.195.143.253.064.052.076.054.255.059.164.005.198.001.264-.03.169-.082.212-.234.15-.525-.052-.243-.042-.28.087-.355.137-.08.281-.219.324-.314a.365.365 0 0 0-.175-.48.394.394 0 0 0-.181-.033c-.126 0-.207.03-.355.124l-.085.053-.053-.032c-.219-.13-.259-.145-.391-.143a.396.396 0 0 0-.193.032zm.39-2.195c-.373.036-.475.05-.654.086-.291.06-.68.195-.951.328-.94.46-1.589 1.226-1.787 2.114-.04.176-.045.234-.045.53 0 .294.005.357.043.524.264 1.16 1.332 2.017 2.714 2.173.3.033 1.596.033 1.896 0 1.11-.125 2.064-.727 2.493-1.571.114-.226.169-.372.22-.602.039-.167.044-.23.044-.523 0-.297-.005-.355-.045-.531-.288-1.29-1.539-2.304-3.072-2.497a6.873 6.873 0 0 0-.855-.031zm.645.937a3.283 3.283 0 0 1 1.44.514c.223.148.537.458.671.662.166.251.26.508.303.82.02.143.01.251-.043.482-.08.345-.332.705-.672.957a3.115 3.115 0 0 1-.689.348c-.382.122-.632.144-1.525.138-.582-.006-.686-.01-.853-.042-.57-.107-1.022-.334-1.35-.68-.264-.28-.385-.535-.45-.946-.03-.192.025-.509.137-.776.136-.326.488-.73.836-.963.403-.269.934-.46 1.422-.512.187-.02.586-.02.773-.002zm-5.503-11a1.653 1.653 0 0 0-.683.298C5.617.74 5.173 1.666 4.985 2.819c-.07.436-.119 1.04-.119 1.503 0 .544.064 1.24.155 1.721.02.107.031.202.023.208a8.12 8.12 0 0 1-.187.152 5.324 5.324 0 0 0-.949 1.02 5.49 5.49 0 0 0-.94 2.339 6.625 6.625 0 0 0-.023 1.357c.091.78.325 1.438.727 2.04l.13.195-.037.064c-.269.452-.498 1.105-.605 1.732-.084.496-.095.629-.095 1.294 0 .67.009.803.088 1.266.095.555.288 1.143.503 1.534.071.128.243.393.264.407.007.003-.014.067-.046.141a7.405 7.405 0 0 0-.548 1.873c-.062.417-.071.552-.071.991 0 .56.031.832.148 1.279L3.42 24h1.478l-.05-.091c-.297-.552-.325-1.575-.068-2.597.117-.472.25-.819.498-1.296l.148-.29v-.177c0-.165-.003-.184-.057-.293a.915.915 0 0 0-.194-.25 1.74 1.74 0 0 1-.385-.543c-.424-.92-.506-2.286-.208-3.451.124-.486.329-.918.544-1.154a.787.787 0 0 0 .223-.531c0-.195-.07-.355-.224-.522a3.136 3.136 0 0 1-.817-1.729c-.14-.96.114-2.005.69-2.834.563-.814 1.353-1.336 2.237-1.475.199-.033.57-.028.776.01.226.04.367.028.512-.041.179-.085.268-.19.374-.431.093-.215.165-.333.36-.576.234-.29.46-.489.822-.729.413-.27.884-.467 1.352-.561.17-.035.25-.04.569-.04.319 0 .398.005.569.04a4.07 4.07 0 0 1 1.914.997c.117.109.398.457.488.602.034.057.095.177.132.267.105.241.195.346.374.43.14.068.286.082.503.045.343-.058.607-.053.943.016 1.144.23 2.14 1.173 2.581 2.437.385 1.108.276 2.267-.296 3.153-.097.15-.193.27-.333.419-.301.322-.301.722-.001 1.053.493.539.801 1.866.708 3.036-.062.772-.26 1.463-.533 1.854a2.096 2.096 0 0 1-.224.258.916.916 0 0 0-.194.25c-.054.109-.057.128-.057.293v.178l.148.29c.248.476.38.823.498 1.295.253 1.008.231 2.01-.059 2.581a.845.845 0 0 0-.044.098c0 .006.329.009.732.009h.73l.02-.074.036-.134c.019-.076.057-.3.088-.516.029-.217.029-1.016 0-1.258-.11-.875-.295-1.57-.597-2.226-.032-.074-.053-.138-.046-.141.008-.005.057-.074.108-.152.376-.569.607-1.284.724-2.228.031-.26.031-1.378 0-1.628-.083-.645-.182-1.082-.348-1.525a6.083 6.083 0 0 0-.329-.7l-.038-.064.131-.194c.402-.604.636-1.262.727-2.04a6.625 6.625 0 0 0-.024-1.358 5.512 5.512 0 0 0-.939-2.339 5.325 5.325 0 0 0-.95-1.02 8.097 8.097 0 0 1-.186-.152.692.692 0 0 1 .023-.208c.208-1.087.201-2.443-.017-3.503-.19-.924-.535-1.658-.98-2.082-.354-.338-.716-.482-1.15-.455-.996.059-1.8 1.205-2.116 3.01a6.805 6.805 0 0 0-.097.726c0 .036-.007.066-.015.066a.96.96 0 0 1-.149-.078A4.857 4.857 0 0 0 12 3.03c-.832 0-1.687.243-2.456.698a.958.958 0 0 1-.148.078c-.008 0-.015-.03-.015-.066a6.71 6.71 0 0 0-.097-.725C8.997 1.392 8.337.319 7.46.048a2.096 2.096 0 0 0-.585-.041Zm.293 1.402c.248.197.523.759.682 1.388.03.113.06.244.069.292.007.047.026.152.041.233.067.365.098.76.102 1.24l.002.475-.12.175-.118.178h-.278c-.324 0-.646.041-.954.124l-.238.06c-.033.007-.038-.003-.057-.144a8.438 8.438 0 0 1 .016-2.323c.124-.788.413-1.501.696-1.711.067-.05.079-.049.157.013zm9.825-.012c.17.126.358.46.498.888.28.854.36 2.028.212 3.145-.019.14-.024.151-.057.144l-.238-.06a3.693 3.693 0 0 0-.954-.124h-.278l-.119-.178-.119-.175.002-.474c.004-.669.066-1.19.214-1.772.157-.623.434-1.185.68-1.382.078-.062.09-.063.159-.012z"/></symbol>
+<symbol id="l-gmail" viewBox="0 0 24 24"><path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/></symbol>
+<symbol id="l-flyway" viewBox="0 0 24 24"><path d="m3.02 21.055 1.12-.23c1.054-.219 2.114-.415 3.161-.66a4.955 4.952 0 0 0 3.696-3.915 6.06 6.057 0 0 0 .085-1.153l.366-.09a4.936 4.933 0 0 0 3.75-3.717 3.8 3.798 0 0 0 .128-1.06c-.002-.096 0-.193 0-.305.094-.023.18-.047.267-.067a4.552 4.549 0 0 0 2.68-1.755 5.772 5.769 0 0 0 1.005-4.854c-.021-.088-.035-.179-.061-.264a.63.629 0 0 0-.728-.432l-3.184.652-3.485.716-4.002.822q-2.186.449-4.373.893a1.125 1.125 0 0 1-.422.06c-.007-.074-.017-.14-.017-.204-.001-1.12.002-2.243-.005-3.364a.324.324 0 0 1 .174-.307 8.493 8.488 0 0 1 1.9-.86A17.205 17.194 0 0 1 7.827.315C8.373.23 8.922.181 9.47.12a26.795 26.777 0 0 1 3.526-.102c.496.01.992.051 1.487.097.542.051 1.085.11 1.623.192a14.482 14.472 0 0 1 4.007 1.124c.262.123.509.28.764.422a.215.215 0 0 1 .122.223c-.004.054 0 .11 0 .163v19.519c0 .347.045.28-.262.472a8.437 8.432 0 0 1-1.961.857 16.78 16.769 0 0 1-2.851.63c-.6.08-1.2.146-1.804.207-.277.03-.556.035-.835.043-.564.015-1.128.041-1.691.03-.636-.014-1.272-.059-1.907-.099a20.054 20.041 0 0 1-2.519-.332 13.423 13.415 0 0 1-3.224-.976c-.273-.13-.53-.29-.797-.435a.246.246 0 0 1-.144-.248c.008-.23 0-.46.003-.69 0-.049.01-.096.016-.163zm9.985-10.652a1.248 1.248 0 0 1-.09.55 2.624 2.622 0 0 1-2.045 1.84c-1.3.28-2.607.537-3.912.805l-.57.114a1.147 1.146 0 1 0 .403 2.256c.595-.11 1.186-.242 1.779-.363.064-.014.128-.022.209-.035a2.584 2.582 0 0 1-.55 1.41A2.801 2.8 0 0 1 6.516 18c-1.103.223-2.206.45-3.308.676-.052.01-.106.013-.156.02-.048-.146-.061-10.38-.014-10.63l14.048-2.883a1.523 1.522 0 0 1-.016.18 3.438 3.436 0 0 1-.738 1.502 2.399 2.397 0 0 1-1.426.804c-1.11.216-2.218.45-3.326.677l-.96.196a1.168 1.168 0 0 0-.953 1.057 1.147 1.147 0 0 0 .875 1.186 1.747 1.746 0 0 0 .807-.054c.492-.1.983-.203 1.475-.304.053-.01.108-.014.18-.023z"/></symbol>
+</defs></svg>
+
+<div id="stage"><main id="deck" aria-label="Презентация Oziris">
+
+<!-- 1 -->
+<section class="slide s1 center active" aria-label="Oziris" data-steps="0">
+  <div class="brand"><svg class="logo" aria-hidden="true"><use href="#oz"/></svg><h1 class="wordmark">Oziris</h1></div>
+  <div class="credit">Пингвините от Мадагаскар</div>
+</section>
+
+<!-- 2 -->
+<section class="slide s2" aria-label="Проблемът" data-steps="3">
+  <div class="kicker">Проблемът</div>
+  <h2>Една студентка. Два риска.</h2>
+  <div class="elena-layout">
+    <div class="elena-person">
+      <svg class="icon" aria-hidden="true"><use href="#family"/></svg>
+      <h3>Елена, 23 г.</h3>
+      <p>Студентка, редовно обучение</p>
+      <p>Майка на новородено</p>
+    </div>
+    <div class="elena-queries">
+      <div class="elena-card reveal" data-reveal="1">
+        <div class="elena-label">НЕПОЗНАТО ПРАВО</div>
+        <div class="elena-value blue"><a href="https://asp.government.bg/bg/deynosti/sotsialno-podpomagane/semeyni-pomoshti/" target="_blank" rel="noopener">1 472,52 €</a></div>
+        <p>Не знае за помощта за майки студентки.</p>
+      </div>
+      <div class="elena-card warn reveal" data-reveal="2">
+        <div class="elena-label">НАБЛИЖАВАЩО ЗАДЪЛЖЕНИЕ</div>
+        <div class="elena-value red"><span class="circled">14 дни<svg width="290" height="96" viewBox="0 0 290 96" aria-hidden="true"><ellipse class="draw" pathLength="1" cx="145" cy="48" rx="141" ry="44" fill="none" stroke="#b3261e" stroke-width="4"/></svg></span></div>
+        <p>До изтичане на личната ѝ карта. Забравила е за това.</p>
+      </div>
+    </div>
+  </div>
+  <div class="elena-takeaway reveal" data-reveal="3">Елена трябва сама да открие <span class="blue">правата и сроковете си.</span></div>
+</section>
+
+<!-- 3 -->
+<section class="slide" aria-label="Данни за проблема" data-steps="2">
+  <div class="kicker">Мащаб на проблема</div>
+  <h2>Информацията не достига до всички.</h2>
+  <div class="evidence-grid">
+    <div class="stat-card reveal" data-reveal="1">
+      <div class="year"><a href="https://www.nsi.bg/statistical-data/315/921" target="_blank" rel="noopener">България · НСИ, 2025</a></div>
+      <div class="number">84,4%</div>
+      <div class="bar"><i></i></div>
+      <h3>не са получавали онлайн информация за права, помощи и услуги от публичните институции</h3>
+      <p>Лица на 16–74 г. през последните 12 месеца.</p>
+    </div>
+    <div class="stat-card reveal" data-reveal="2">
+      <div class="year"><a href="https://www.eurofound.europa.eu/en/publications/all/social-protection-20-unemployment-and-minimum-income-benefits" target="_blank" rel="noopener">ЕС · Eurofound, 2024</a></div>
+      <div class="number">≥20%</div>
+      <div class="people" aria-label="1 от 5"><svg><use href="#pfill"/></svg><svg><use href="#pfill"/></svg><svg><use href="#pfill"/></svg><svg><use href="#pfill"/></svg><svg class="hit"><use href="#pfill"/></svg></div>
+      <h3>от правоимащите не получават помощи за минимален доход</h3>
+      <p>В държавите от ЕС с налични оценки на обхвата.</p>
+    </div>
+  </div>
+  <p class="takeaway reveal" data-reveal="2">Достъпната информация е ключова за <span class="blue">достигането на подкрепата до гражданите.</span></p>
+</section>
+
+<!-- 4 -->
+<section class="slide" aria-label="Подпроблеми" data-steps="4">
+  <div class="kicker">Pain points</div>
+  <h2>Защо пропускаме важна информация?</h2>
+  <div class="pains">
+    <div class="pain reveal" data-reveal="1"><span class="n">01</span><h3>Неинформираност</h3><p>Не знаем какви права и задължения имаме.</p></div>
+    <div class="pain reveal" data-reveal="2"><span class="n">02</span><h3>Разпокъсаност</h3><p>Различни институции и източници.</p></div>
+    <div class="pain reveal" data-reveal="3"><span class="n">03</span><h3>Сложни процедури</h3><p>Закони, документи и труден език.</p></div>
+    <div class="pain reveal" data-reveal="4"><span class="n">04</span><h3>Пропуснати възможности</h3><p>Помощи, облекчения и важни срокове.</p></div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="slide" aria-label="Решението" data-steps="3">
+  <div class="kicker">Решението</div>
+  <h2>Държавата, през погледа на гражданина.</h2>
+  <p class="solution-copy">Oziris подбира социални права и основни административни задължения <strong>според профила на гражданина.</strong></p>
+  <div class="solution-flow">
+    <div class="flow-column reveal" data-reveal="1"><h3>Граждански профил</h3><div class="profile-box"><div class="profile-row">Възраст, пол</div><div class="profile-row">Семейство</div><div class="profile-row">Заетост</div><div class="profile-row">Образование</div><div class="profile-row">Област и доход</div></div></div>
+    <div class="arrow reveal" data-reveal="2">→</div>
+    <div class="engine reveal" data-reveal="2"><svg class="logo" aria-hidden="true"><use href="#oz-white"/></svg><strong>Oziris</strong><p>Подбира приложимата информация</p></div>
+    <div class="arrow reveal" data-reveal="3">→</div>
+    <div class="flow-column reveal" data-reveal="3"><h3>Персонален резултат</h3><div class="results"><div class="result">Права и помощи</div><div class="result">Моите задължения</div><div class="result">Условия и документи</div><div class="result">Моите срокове</div></div></div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="slide s5" aria-label="Функционалности" data-steps="3">
+  <div class="kicker">Основни функционалности · MVP</div>
+  <h2>От профил до конкретни действия</h2>
+  <div class="journey">
+    <div class="journey-rail">
+      <div class="journey-item selected" data-nav="0"><span class="journey-number">1</span><span>Граждански<br>профил</span></div>
+      <div class="journey-item" data-nav="1"><span class="journey-number">2</span><span>Права и<br>задължения</span></div>
+      <div class="journey-item" data-nav="2"><span class="journey-number">3</span><span>Календар и<br>напомняния</span></div>
+      <div class="journey-item" data-nav="3"><span class="journey-number">4</span><span>Симулация на<br>бъдещето</span></div>
+    </div>
+    <div class="journey-content">
+      <div class="screen on" data-screen="0">
+        <h3 class="journey-heading">Информация според твоята житейска ситуация</h3>
+        <div class="journey-card"><div class="journey-card-head">Моят профил <span class="sample-label">Пример</span></div><div class="journey-card-body">
+          <div class="journey-profile-grid">
+            <div class="journey-field fixed"><small>Постоянна характеристика</small><strong>Дата на раждане</strong></div>
+            <div class="journey-field"><small>Променлива характеристика</small><strong>Трудов статус</strong></div>
+            <div class="journey-field"><small>Променлива характеристика</small><strong>Област на местоживеене</strong></div>
+            <div class="journey-field"><small>Променлива характеристика</small><strong>Брой и възраст на децата</strong></div>
+          </div>
+          <p class="journey-note">Профилът се актуализира при промяна на обстоятелствата.</p>
+        </div></div>
+      </div>
+      <div class="screen" data-screen="1">
+        <h3 class="journey-heading">Само информацията, приложима за теб</h3>
+        <div class="journey-card"><div class="journey-card-head">Моите права и задължения <span class="sample-label">Пример</span></div>
+          <div class="journey-rule"><h4>Право или възможност</h4><p>Какво можеш да получиш и при какви условия.</p><span class="source-marker">Официален източник ↗</span></div>
+          <div class="journey-rule"><h4>Приложимо задължение</h4><p>Какво трябва да направиш и в какъв срок.</p><span class="source-marker">Официален източник ↗</span></div>
+        </div>
+      </div>
+      <div class="screen" data-screen="2">
+        <h3 class="journey-heading">Не пропускай важен срок</h3>
+        <div class="journey-calendar-wrap">
+          <div class="journey-card"><div class="journey-card-head">Моят календар <span class="sample-label">Пример</span></div><div class="journey-calendar-days">
+            <span class="weekday">Пн</span><span class="weekday">Вт</span><span class="weekday">Ср</span><span class="weekday">Чт</span><span class="weekday">Пт</span><span class="weekday">Сб</span><span class="weekday">Нд</span>
+            <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span class="today">10</span><span>11</span><span>12</span><span>13</span><span class="due">14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span><span>21</span><span>22</span><span>23</span><span>24</span><span>25</span><span>26</span><span>27</span><span>28</span>
+          </div></div>
+          <div class="journey-reminder"><svg class="icon" aria-hidden="true"><use href="#mail"/></svg><h4>Напомняне</h4><p>Наближава краен срок за гражданско задължение.</p></div>
+        </div>
+      </div>
+      <div class="screen" data-screen="3">
+        <h3 class="journey-heading">Какво ще се промени, ако имам второ дете?</h3>
+        <div class="journey-compare">
+          <div class="journey-scenario"><span class="label">Текущ профил</span><svg class="icon" aria-hidden="true"><use href="#person"/></svg><div class="journey-scenario-row"><span>Брой деца</span><strong>1</strong></div><p class="scenario-result">Текущи права и задължения</p></div>
+          <div class="journey-arrow" aria-hidden="true">→</div>
+          <div class="journey-scenario future"><span class="label">Бъдещ сценарий</span><svg class="icon" aria-hidden="true"><use href="#family"/></svg><div class="journey-scenario-row"><span>Брой деца</span><strong>2</strong></div><p class="scenario-result">Възможни нови права и задължения</p></div>
+        </div>
+        <p class="journey-note strong">Симулацията не променя реалния профил.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="slide" aria-label="Примерен резултат" data-steps="3">
+  <div class="kicker">Примерът · резултат от Oziris</div>
+  <h2>Какво ще види Елена?</h2>
+  <div class="case-cards">
+    <div class="resultcard reveal" data-reveal="1">
+      <div class="category">ПРАВО / ПОМОЩ</div>
+      <h3>Помощ за майка студентка</h3>
+      <p>Потенциално приложима помощ</p>
+      <div class="deadline-label">Размер на помощта през 2026 г.</div>
+      <div class="datebig">1 472,52 €</div>
+      <p>Виж условията и документите за кандидатстване.</p>
+      <a class="source-link" href="https://asp.government.bg/bg/deynosti/sotsialno-podpomagane/semeyni-pomoshti/" target="_blank" rel="noopener">АСП · ЗСПД, чл. 8в</a>
+    </div>
+    <div class="resultcard obl reveal" data-reveal="2">
+      <div class="category">ЗАДЪЛЖЕНИЕ</div>
+      <h3>Подмяна на лична карта</h3>
+      <p>Картата изтича след 14 дни</p>
+      <div class="deadline-label">Срок за заявление</div>
+      <div class="datebig">до 30 дни</div>
+      <p>След изтичане на личната карта.</p>
+      <a class="source-link" href="https://mvr.bg/полезно-за-вас/най-често-задавани-въпроси-и-отговори/бдс" target="_blank" rel="noopener">МВР · ЗБЛД</a>
+    </div>
+  </div>
+  <p class="takeaway reveal" data-reveal="3">Сроковете в календара → <span class="blue">имейл преди крайния срок.</span></p>
+</section>
+
+<!-- 8 -->
+<section class="slide s6" aria-label="Софтуерна архитектура" data-steps="3">
+  <div class="kicker">Софтуерна архитектура · модулен монолит</div>
+  <h2>Два потока. Една система.</h2>
+  <svg class="sysmap" id="sysmap" viewBox="0 0 1520 560" width="1520" height="560" style="margin-left:-48px" aria-hidden="true">
+    <defs>
+      <filter id="sh" x="-10%" y="-15%" width="120%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0f172a" flood-opacity=".07"/></filter>
+      <marker id="ag" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3" markerHeight="3" orient="auto-start-reverse"><path d="M1 1.5L9 5L1 8.5Z" fill="#9aa6b5"/></marker>
+      <marker id="ab" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M1 1.5L9 5L1 8.5Z" fill="#2563eb"/></marker>
+      <path id="e-src" d="M170 160 V222"/>
+      <path id="e-col" d="M340 290 H470"/>
+      <path id="e-ai-up" d="M630 230 V168"/>
+      <path id="e-ai-down" d="M690 160 V222"/>
+      <path id="e-dbw" d="M630 350 V422"/>
+      <path id="e-dbr" d="M690 430 V358"/>
+      <path id="e-res" d="M840 272 H1000"/>
+      <path id="e-req" d="M1010 308 H850"/>
+      <path id="e-smtp" d="M840 336 H900 Q920 336 920 356 V470 Q920 490 940 490 H1000"/>
+      <path id="e-see" d="M1060 226 C1040 160 1072 96 1120 78"/>
+      <path id="e-edit" d="M1242 128 C1290 136 1314 170 1304 220"/>
+      <path id="e-remind" d="M1350 490 H1470 Q1490 490 1490 470 V90 Q1490 70 1470 70 H1280"/>
+    </defs>
+
+    <!-- edges -->
+    <g class="edge" data-edge="1,6"><use class="line" href="#e-src"/><text class="lbl" x="186" y="200">HTTPS</text>
+      <g class="dots"><circle class="d-fwd" r="8"><animateMotion dur="1.2s" repeatCount="indefinite"><mpath href="#e-src"/></animateMotion></circle></g></g>
+    <g class="edge" data-edge="2,6"><use class="line" href="#e-col"/><text class="lbl" x="397" y="272" text-anchor="middle">документи</text>
+      <g class="dots"><circle class="d-fwd" r="8"><animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#e-col"/></animateMotion></circle><circle class="d-fwd" r="8"><animateMotion dur="1.6s" begin="0.8s" repeatCount="indefinite"><mpath href="#e-col"/></animateMotion></circle></g></g>
+    <g class="edge" data-edge="3,6"><use class="line" href="#e-ai-up"/><text class="lbl" x="616" y="200" text-anchor="end" style="font-size:20px">POST /api/chat</text>
+      <g class="dots"><circle class="d-fwd" r="8"><animateMotion dur="1.2s" repeatCount="indefinite"><mpath href="#e-ai-up"/></animateMotion></circle></g></g>
+    <g class="edge" data-edge="3,6"><use class="line" href="#e-ai-down"/><text class="lbl" x="706" y="200" style="font-size:20px">JSON правила</text>
+      <g class="dots"><circle class="d-ai" r="8"><animateMotion dur="1.2s" begin="0.6s" repeatCount="indefinite"><mpath href="#e-ai-down"/></animateMotion></circle></g></g>
+    <g class="edge" data-edge="2,3,6"><use class="line" href="#e-dbw"/>
+      <g class="dots"><circle class="d-fwd" r="8"><animateMotion dur="1.3s" repeatCount="indefinite"><mpath href="#e-dbw"/></animateMotion></circle></g></g>
+    <g class="edge" data-edge="4,5"><use class="line" href="#e-dbr"/>
+      <g class="dots"><circle class="d-back" r="8"><animateMotion dur="1.3s" begin="0.65s" repeatCount="indefinite"><mpath href="#e-dbr"/></animateMotion></circle></g></g>
+    <g class="edge" data-edge="2,3,4,5,6"><text class="lbl" x="706" y="382">JPA</text><use href="#l-flyway" class="lg-flyway" x="706" y="396" width="24" height="24"/><text class="lbl" x="738" y="416">Flyway</text></g>
+    <g class="edge" data-edge="5"><use class="line" href="#e-res"/><text class="lbl" x="945" y="254" text-anchor="middle" style="font-size:20px">REST · JWT</text>
+      <g class="dots"><circle class="d-fwd" r="8"><animateMotion dur="1.5s" repeatCount="indefinite"><mpath href="#e-res"/></animateMotion></circle><circle class="d-fwd" r="8"><animateMotion dur="1.5s" begin="0.75s" repeatCount="indefinite"><mpath href="#e-res"/></animateMotion></circle></g></g>
+    <g class="edge" data-edge="4"><use class="line" href="#e-req"/>
+      <g class="dots"><circle class="d-back" r="8"><animateMotion dur="1.5s" repeatCount="indefinite"><mpath href="#e-req"/></animateMotion></circle><circle class="d-back" r="8"><animateMotion dur="1.5s" begin="0.75s" repeatCount="indefinite"><mpath href="#e-req"/></animateMotion></circle></g></g>
+    <g class="edge" data-edge="5"><use class="line" href="#e-smtp"/><text class="lbl" x="932" y="410">SMTP</text>
+      <g class="dots"><circle class="d-fwd" r="8"><animateMotion dur="1.8s" repeatCount="indefinite"><mpath href="#e-smtp"/></animateMotion></circle><circle class="d-fwd" r="8"><animateMotion dur="1.8s" begin="0.9s" repeatCount="indefinite"><mpath href="#e-smtp"/></animateMotion></circle></g></g>
+    <g class="edge dotted" data-edge="5"><use class="line" href="#e-see"/>
+      <circle class="badge" cx="1066" cy="134" r="24"/><g class="badge-ico" transform="translate(1066 134)"><path d="M-13 0C-8-8 8-8 13 0C8 8-8 8-13 0Z"/><circle r="4"/></g></g>
+    <g class="edge dotted" data-edge="4"><use class="line" href="#e-edit"/>
+      <circle class="badge" cx="1292" cy="164" r="24"/><g class="badge-ico" transform="translate(1292 164)"><path d="M-10 10h6L9-3l-6-6L-10 4z"/><path d="M1-7l6 6"/></g></g>
+    <g class="edge dotted" data-edge="5"><use class="line" href="#e-remind"/><text class="lbl" x="1478" y="398" text-anchor="end">напомняне</text></g>
+
+    <!-- nodes -->
+    <g class="node" data-node="1,6">
+      <rect class="frame" x="0" y="40" width="340" height="120" rx="18"/>
+      <text class="t" x="26" y="88">Институции</text>
+      <use class="ln" href="#bank" x="26" y="106" width="32" height="32"/>
+      <text class="sub" x="68" y="132">АСП · ИИСДА · МВР</text>
+    </g>
+    <g class="node" data-node="1,2,6">
+      <rect class="frame" x="0" y="230" width="340" height="120" rx="18"/>
+      <text class="t" x="26" y="278">Събиране на данни</text>
+      <use href="#l-spring" class="lg-spring" x="26" y="296" width="32" height="32"/>
+      <text class="sub" x="68" y="322">Spring Boot · Jsoup</text>
+    </g>
+    <g class="node" data-node="1,6">
+      <rect class="chip" x="20" y="372" width="300" height="46" rx="10"/>
+      <text class="chip-t" x="170" y="402" text-anchor="middle">всяка нощ · 02:00</text>
+    </g>
+    <g class="node" data-node="3,6">
+      <rect class="frame" x="480" y="40" width="360" height="120" rx="18"/>
+      <text class="t" x="506" y="88">AI сървър</text>
+      <use href="#l-ollama" class="lg-ollama" x="506" y="106" width="32" height="32"/>
+      <text class="sub" x="548" y="132">Ollama · BgGPT 3.0</text>
+    </g>
+    <g class="node" data-node="2,3,4,6">
+      <rect class="frame" x="480" y="230" width="360" height="120" rx="18"/>
+      <text class="t" x="506" y="278">Backend сървър</text>
+      <use href="#l-spring" class="lg-spring" x="506" y="296" width="32" height="32"/>
+      <text class="sub" x="548" y="322">Spring Boot</text>
+    </g>
+    <g class="node" data-node="2,3,4,6">
+      <rect class="frame" x="480" y="430" width="360" height="120" rx="18"/>
+      <text class="t" x="506" y="478">База данни</text>
+      <use href="#l-pg" class="lg-pg" x="506" y="496" width="32" height="32"/>
+      <text class="sub" x="548" y="522">PostgreSQL</text>
+    </g>
+    <g class="node" data-node="5">
+      <rect class="frame" x="1010" y="230" width="340" height="120" rx="18"/>
+      <text class="t" x="1036" y="278">Уеб клиент</text>
+      <use href="#l-react" class="lg-react" x="1036" y="296" width="32" height="32"/>
+      <text class="sub" x="1078" y="322">React</text>
+    </g>
+    <g class="node" data-node="5">
+      <rect class="frame" x="1010" y="430" width="340" height="120" rx="18"/>
+      <text class="t" x="1036" y="478">Имейл известия</text>
+      <use href="#l-gmail" class="lg-gmail" x="1036" y="498" width="32" height="32"/>
+      <text class="sub" x="1078" y="522">Gmail SMTP</text>
+    </g>
+    <g class="node" data-node="5">
+      <text class="t" x="1180" y="24" text-anchor="middle">Гражданин</text>
+      <circle class="pers" cx="1180" cy="68" r="26"/>
+      <path class="pers" d="M1122 176C1122 128 1148 102 1180 102C1212 102 1238 128 1238 176Z"/>
+      <rect class="dev-body" x="1143" y="122" width="24" height="40" rx="6"/>
+      <rect class="dev-screen" x="1147" y="127" width="16" height="28" rx="3"/>
+      <rect class="dev-body" x="1176" y="128" width="42" height="28" rx="4"/>
+      <rect class="dev-screen" x="1180" y="132" width="34" height="20" rx="2"/>
+      <rect class="dev-body" x="1170" y="155" width="54" height="7" rx="3.5"/>
+    </g>
+    <g id="stepframe"><path id="sf-path" d="M0 0"/><g id="sf-tag"><circle r="24"/><text id="sf-text" y="9" text-anchor="middle">1</text></g></g>
+  </svg>
+  <div class="archstatus" aria-live="polite"><strong id="arch-head">Общ преглед</strong><p id="arch-text">AI структурира законите; Java определя приложимостта им.</p></div>
+</section>
+
+<!-- 9 -->
+<section class="slide center" aria-label="Demo" data-steps="0">
+  <svg class="demo-art" viewBox="0 0 1600 900" fill="none" stroke="#142d47" stroke-width="5" aria-hidden="true"><rect x="230" y="130" width="1050" height="610"/><path d="M230 205H1280M480 205V740"/><path d="M270 255h170m-170 65h170m-170 65h170m-170 65h170m-170 65h170"/><rect x="530" y="250" width="310" height="110"/><rect x="875" y="250" width="350" height="110"/><rect x="530" y="400" width="695" height="75"/><rect x="530" y="500" width="695" height="75"/><rect x="530" y="600" width="695" height="75"/><rect x="1150" y="320" width="245" height="460" rx="26" fill="#f7f7f7"/><path d="M1150 380H1395m-215 50h185m-185 70h185m-185 70h185m-185 70h185"/><path d="M1250 754h45"/></svg>
+  <h1 class="demotitle"><a href="http://localhost:5173" target="_blank" rel="noopener">Demo</a></h1>
+  <p class="demo-note">Демонстрация на MVP концепцията</p>
+</section>
+
+<!-- 10 -->
+<section class="slide center" aria-label="Благодарим ви за вниманието" data-steps="0">
+  <h1 class="endquote">Вместо гражданите<br>да търсят правата си,<br><span class="blue">правата им да намират тях.</span></h1>
+</section>
+
+</main></div>
+<script>
+(()=>{'use strict';
+const config=Object.freeze({nextSlide:'ArrowRight',previousSlide:'ArrowLeft',nextAnimation:'ArrowRight',previousAnimation:'ArrowLeft',transitionMs:320});
+const deck=document.getElementById('deck'),slides=Array.from(deck.querySelectorAll('.slide'));
+let index=0,step=0,leavingTimer=0;
+const archSteps=[["Общ преглед","AI структурира законите; Java определя приложимостта им."],["Събиране","Документите от институциите се изтеглят и се пазят в суров вид в базата."],["AI обработка","BgGPT превръща текста в структурирани правила, които се записват обратно в базата."],["Заявка","Backend-ът изчислява правата и задълженията за профила; известията напомнят за сроковете."]];
+const archFrames={1:[[-20,20],[360,20],[360,210],[860,210],[860,572],[-20,572]],2:[[456,20],[868,20],[868,300],[868,572],[456,572],[456,300]],3:[[456,210],[1030,210],[1030,-26],[1512,-26],[1512,572],[456,572]]};
+const archTags={1:[24,20],2:[500,20],3:[1074,-26]};
+function roundedPath(p,r){const n=p.length,pt=[];for(let i=0;i<n;i++){const a=p[(i+n-1)%n],c=p[i],b=p[(i+1)%n];const la=Math.hypot(a[0]-c[0],a[1]-c[1]),lb=Math.hypot(b[0]-c[0],b[1]-c[1]);const ra=Math.min(r,la/2),rb=Math.min(r,lb/2);pt.push([[c[0]+(a[0]-c[0])/la*ra,c[1]+(a[1]-c[1])/la*ra],c,[c[0]+(b[0]-c[0])/lb*rb,c[1]+(b[1]-c[1])/lb*rb]]);}let d='M'+pt[0][2].join(' ');for(let i=1;i<=n;i++){const q=pt[i%n];d+=' L'+q[0].join(' ')+' Q'+q[1].join(' ')+' '+q[2].join(' ');}return d+' Z';}
+const maxStep=i=>Number(slides[i].dataset.steps||0);
+const has=(el,attr,n)=>el.getAttribute(attr).split(',').map(Number).includes(n);
+function resize(){deck.style.setProperty('--scale',Math.min(innerWidth/1600,innerHeight/900));}
+function render(s,n){
+  s.querySelectorAll('[data-reveal]').forEach(el=>{const on=Number(el.dataset.reveal)<=n;el.classList.toggle('shown',on);el.setAttribute('aria-hidden',String(!on));});
+  if(s.classList.contains('s5')){
+    s.querySelectorAll('[data-screen]').forEach(el=>el.classList.toggle('on',Number(el.dataset.screen)===n));
+    s.querySelectorAll('[data-nav]').forEach(el=>el.classList.toggle('selected',Number(el.dataset.nav)===n));
+  }
+  if(s.classList.contains('s6')){
+    const map=document.getElementById('sysmap');map.classList.toggle('stepping',n>0);
+    s.querySelectorAll('[data-node]').forEach(el=>el.classList.toggle('hot',n>0&&has(el,'data-node',n)));
+    s.querySelectorAll('[data-edge]').forEach(el=>el.classList.toggle('hot',n>0&&has(el,'data-edge',n)));
+    if(n>0){const f=archFrames[n];document.getElementById('sf-path').style.d='path("'+roundedPath(f,22)+'")';document.getElementById('sf-tag').style.transform='translate('+archTags[n][0]+'px,'+archTags[n][1]+'px)';document.getElementById('sf-text').textContent=String(n);}
+    document.getElementById('arch-head').textContent=archSteps[n][0];
+    document.getElementById('arch-text').textContent=archSteps[n][1];
+  }
+}
+function go(i,n){
+  if(i<0||i>=slides.length)return;
+  clearTimeout(leavingTimer);slides.forEach(s=>s.classList.remove('leaving'));
+  const old=slides[index];old.classList.remove('active');old.classList.add('leaving');old.setAttribute('aria-hidden','true');
+  index=i;step=n;const next=slides[index];render(next,step);next.classList.add('active');next.setAttribute('aria-hidden','false');
+  leavingTimer=setTimeout(()=>old.classList.remove('leaving'),config.transitionMs);
+}
+function forward(){if(step<maxStep(index)){step++;render(slides[index],step);}else if(index<slides.length-1)go(index+1,0);}
+function backward(){if(step>0){step--;render(slides[index],step);}else if(index>0)go(index-1,maxStep(index-1));}
+window.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  if(e.key===config.nextSlide||e.key===config.nextAnimation){e.preventDefault();if(!e.repeat)forward();}
+  else if(e.key===config.previousSlide||e.key===config.previousAnimation){e.preventDefault();if(!e.repeat)backward();}
+});
+slides.forEach((s,i)=>{s.setAttribute('aria-hidden',String(i!==0));render(s,0);});
+window.addEventListener('resize',resize);resize();
+})();
+</script>
+</body></html>
