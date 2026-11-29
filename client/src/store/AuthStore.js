@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import useCompletionStore from "@/store/CompletionStore";
 import { queryClient } from "@/lib/queryClient";
 
 const useAuthStore = create((set) => ({
@@ -9,6 +10,7 @@ const useAuthStore = create((set) => ({
 
   clearSession: () => {
     queryClient.clear();
+    useCompletionStore.getState().clearCompletion();
     set({ accessToken: null, refreshToken: null });
   },
 }));
