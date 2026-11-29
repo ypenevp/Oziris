@@ -23,13 +23,15 @@ public class AuthService {
     private final JwtUtil jwtUtil;
     private final RefreshTokenService refreshTokenService;
     private final VerificationCodeService verificationCodeService;
+    private final LoginAttemptService loginAttemptService;
 
-    public AuthService(UserRepository userRepository,  PasswordEncoder passwordEncoder,  JwtUtil jwtUtil,  RefreshTokenService refreshTokenService, VerificationCodeService verificationCodeService) {
+    public AuthService(UserRepository userRepository,  PasswordEncoder passwordEncoder,  JwtUtil jwtUtil,  RefreshTokenService refreshTokenService, VerificationCodeService verificationCodeService, LoginAttemptService loginAttemptService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtUtil = jwtUtil;
         this.refreshTokenService = refreshTokenService;
         this.verificationCodeService = verificationCodeService;
+        this.loginAttemptService = loginAttemptService;
     }
 
     @Transactional
@@ -69,11 +71,16 @@ public class AuthService {
     @Transactional
     public AuthResponse loginUser(LoginRequest request) {
 
+        loginAttemptService.checkAllowed(request.email());
+
         User user = userRepository.findByEmail(request.email()).orElse(null);
 
         if (user == null || !passwordEncoder.matches(request.password(), user.getPassword())) {
+            loginAttemptService.recordFailure(request.email());
             throw new InvalidCredentialsException("Invalid email or password");
         }
+
+        loginAttemptService.recordSuccess(request.email());
 
         if (!user.isEmailVerf()) {
             throw new EmailNotVerifiedException("Email is not verified");
@@ -140,6 +147,7 @@ public class AuthService {
 
         user.setPassword(passwordEncoder.encode(request.newPassword()));
         userRepository.save(user);
+        refreshTokenService.deleteByUser(user);
     }
 
     @Transactional

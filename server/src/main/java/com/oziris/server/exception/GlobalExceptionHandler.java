@@ -164,4 +164,11 @@ public class GlobalExceptionHandler {
         log.warn("Verification resend requested too soon: {}", ex.getMessage());
         return buildError(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage(), req.getRequestURI());
     }
+
+    @ExceptionHandler(TooManyAttemptsException.class)
+    public ResponseEntity<GeneralErrorResponse> handleTooManyAttempts(
+            TooManyAttemptsException ex, HttpServletRequest req) {
+        log.warn("Too many failed attempts on {}", req.getRequestURI());
+        return buildError(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage(), req.getRequestURI());
+    }
 }

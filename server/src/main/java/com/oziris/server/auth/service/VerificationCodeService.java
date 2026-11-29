@@ -18,6 +18,8 @@ import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 public class VerificationCodeService {
@@ -34,6 +36,13 @@ public class VerificationCodeService {
 
     @Value("${app.email.verification-expiration-minutes}")
     private long expirationMinutes;
+
+    @Value("${app.auth.code.max-attempts:5}")
+    private int maxCodeAttempts;
+
+    private record CodeAttempts(Long codeId, int failures) {}
+
+    private final Map<String, CodeAttempts> codeAttempts = new ConcurrentHashMap<>();
 
     public VerificationCodeService(VerificationCodeRepository codeRepository, PasswordEncoder passwordEncoder, EmailService emailService, AuthEmailBuilder authEmailBuilder, UserRepository userRepository) {
         this.codeRepository = codeRepository;
@@ -56,6 +65,7 @@ public class VerificationCodeService {
         code.setExpiresAt(Instant.now().plus(expirationMinutes, ChronoUnit.MINUTES));
 
         codeRepository.save(code);
+        codeAttempts.remove(attemptKey(user, purpose));
 
         if (purpose == VerificationCodePurpose.EMAIL_VERIFICATION) {
             emailService.send(user.getEmail(), authEmailBuilder.verificationSubject(rawCode), authEmailBuilder.verificationBody(rawCode));
@@ -122,10 +132,23 @@ public class VerificationCodeService {
             throw new VerificationCodeExpiredException("Verification code has expired");
         }
 
+        String key = attemptKey(user, purpose);
+        CodeAttempts current = codeAttempts.get(key);
+        if (current != null && current.codeId().equals(code.getId()) && current.failures() >= maxCodeAttempts) {
+            throw new InvalidVerificationCodeException("Too many wrong codes. Request a new code");
+        }
+
         if (!passwordEncoder.matches(rawCode, code.getCode())) {
+            codeAttempts.merge(key, new CodeAttempts(code.getId(), 1), (previous, first) ->
+                    previous.codeId().equals(first.codeId()) ? new CodeAttempts(first.codeId(), previous.failures() + 1) : first);
             throw new InvalidVerificationCodeException("Invalid verification code");
         }
 
+        codeAttempts.remove(key);
         return code;
+    }
+
+    private String attemptKey(User user, VerificationCodePurpose purpose) {
+        return user.getId() + ":" + purpose;
     }
 }

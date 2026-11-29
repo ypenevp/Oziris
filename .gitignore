@@ -30,7 +30,9 @@ lerna-debug.log*
 *.sln
 *.sw?
 
+design-proposals/prototype/
 design-proposals/
+
 
 CLAUDE.md
 .claude/

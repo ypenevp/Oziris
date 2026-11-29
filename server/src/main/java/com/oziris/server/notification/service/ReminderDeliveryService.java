@@ -18,9 +18,11 @@ public class ReminderDeliveryService {
     private final SentReminderRepository sent;
     private final CalendarService calendar;
     private final EmailService email;
+    private final ReminderEmailBuilder emails;
 
     public ReminderDeliveryService(UserRepository users, NotificationSettingsRepository settings,
-                                    SentReminderRepository sent, CalendarService calendar, EmailService email) {
+                                    SentReminderRepository sent, CalendarService calendar, EmailService email, ReminderEmailBuilder emails) {
+        this.emails = emails;
         this.users = users;
         this.settings = settings;
         this.sent = sent;
@@ -38,8 +40,7 @@ public class ReminderDeliveryService {
         var event = calendar.events(userId,dueDate,dueDate).stream().filter(e -> e.id().equals(eventKey)
                 && !e.completed() && !e.sourceMayBeStale()).findFirst().orElse(null);
         if (event == null) return;
-        email.send(user.getEmail(), "Oziris — напомняне за срок",
-                "<p>Имате предстоящ срок на " + dueDate + ".</p><p>Влезте в Oziris и проверете календара си и официалния източник.</p>");
+        email.send(user.getEmail(), emails.subject(event), emails.body(event, today));
         SentReminder reminder = new SentReminder();
         reminder.setUserId(userId);
         reminder.setEventKey(eventKey);
