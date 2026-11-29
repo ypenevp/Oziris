@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import Button from "@/components/ui/Button";
 import { theme } from "@/theme/theme";
 import { controlStyle, mutedText } from "@/theme/ui";
+import { formatDate } from "@/utils/dates";
 import { formatFieldValue } from "@/utils/formatField";
 import { ENUM_OPTIONS, parseFieldInput } from "@/utils/profileFields";
 
@@ -20,11 +21,28 @@ export default function ProfileField({ field, values, regions = [], saving, onSa
     return (
       <div style={row}>
         <span style={{ fontWeight: theme.weight.semibold }}>{t(`fields.${field.id}`)}</span>
-        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: theme.space.md }}>
+        <div style={{ display: "grid", gap: theme.space.sm }}>
           <span>{formatFieldValue(field.id, value, t, i18n.language)}</span>
-          <Button variant="secondary" size="sm" icon="pencil" to="/questions?fields=children">
-            {t("profile.change")}
-          </Button>
+          {Array.isArray(value) && value.length > 0 && (
+            <ul style={{ margin: 0, paddingLeft: "1.2rem", display: "grid", gap: theme.space.xs }}>
+              {value.map((child, index) => (
+                <li key={index} style={mutedText}>
+                  {[
+                    child.dateOfBirth ? formatDate(child.dateOfBirth, i18n.language) : t("common.unknown"),
+                    child.schoolGrade === null || child.schoolGrade === undefined ? null : child.schoolGrade === 0 ? t("questions.childGradePreschool") : t("questions.childGradeValue", { grade: child.schoolGrade }),
+                    child.disabilityPercentage ? t("profile.childDisability", { value: child.disabilityPercentage }) : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </li>
+              ))}
+            </ul>
+          )}
+          <div>
+            <Button variant="secondary" size="sm" icon="pencil" to="/questions?fields=children">
+              {t("profile.change")}
+            </Button>
+          </div>
         </div>
       </div>
     );
