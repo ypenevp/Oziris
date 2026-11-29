@@ -96,8 +96,8 @@ export default function HomePage() {
               {visibleRights.map((r) => (
                 <li key={r.id} style={{ borderBottom: `1px solid ${theme.border}` }}>
                   <RowLink to={`/results/${r.id}`}>
-                    <span style={{ fontSize: theme.size.sm, color: theme.textMuted }}>{t(`types.${r.type}`)}</span>
                     <span style={rowTitle}>{r.title}</span>
+                    {r.institution && <span style={{ fontSize: theme.size.sm, color: theme.textMuted }}>{r.institution}</span>}
                   </RowLink>
                 </li>
               ))}

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import RowLink from "@/components/ui/RowLink";
 import { useSetObligationCompleted } from "@/hooks/useCitizen";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
@@ -21,6 +22,7 @@ function ObligationRow({ item }) {
   const toggle = useSetObligationCompleted();
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const [phase, setPhase] = useState("idle");
+  const [confirming, setConfirming] = useState(false);
   const timer = useRef(null);
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -30,6 +32,11 @@ function ObligationRow({ item }) {
       toggle.mutate({ item, completed: false });
       return;
     }
+    setConfirming(true);
+  };
+
+  const complete = () => {
+    setConfirming(false);
     setPhase("checked");
     timer.current = setTimeout(() => {
       setPhase("leaving");
@@ -54,6 +61,19 @@ function ObligationRow({ item }) {
         <span className="oz-task-title" style={{ ...rowTitle, textDecorationLine: checked ? "line-through" : "none" }}>{item.title}</span>
       </RowLink>
       {toggle.isError && <p role="alert" style={{ gridColumn: "1 / -1", margin: 0, color: theme.danger, fontSize: theme.size.sm }}>{t("obligations.saveError")}</p>}
+      {item.completable && (
+        <ConfirmDialog
+          open={confirming}
+          title={t("obligations.confirmTitle")}
+          confirmLabel={t("obligations.confirmYes")}
+          cancelLabel={t("obligations.confirmNo")}
+          onConfirm={complete}
+          onCancel={() => setConfirming(false)}
+        >
+          <p style={{ margin: 0 }}><strong>{item.title}</strong></p>
+          <p style={{ margin: `${theme.space.sm} 0 0`, color: theme.textMuted }}>{t("obligations.confirmBody")}</p>
+        </ConfirmDialog>
+      )}
     </li>
   );
 }
