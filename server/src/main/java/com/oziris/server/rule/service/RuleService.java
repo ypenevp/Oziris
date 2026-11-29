@@ -60,9 +60,6 @@ public class RuleService {
         for (RuleDefinition definition : candidates) {
             try {
                 validation.validate(definition, document.getExtractedText());
-                RuleType expected = document.getCategory() == SourceCategory.ADMINISTRATIVE
-                        ? RuleType.OBLIGATION : RuleType.RIGHT;
-                if (definition.type() != expected) throw new IllegalArgumentException("Wrong rule type for source");
             } catch (IllegalArgumentException | DateTimeException ex) {
                 errors.add("Rule failed final validation: " + ex.getMessage());
                 continue;
