@@ -25,6 +25,14 @@ public class RuleNormalizationService {
                 .map(c -> normalizeCondition(c, childRules)).toList();
         Map<String, ProfileFields.Type> fields = child ? ProfileFields.CHILD : ProfileFields.PROFILE;
         Object value = condition.value();
+        Operator operator = condition.operator();
+        // The existing field-comparison operators have exactly the same semantics
+        // as GTE/LTE against the dynamic "today" field, not a fixed import date.
+        if (!child && condition.field() != null && fields.get(condition.field()) == ProfileFields.Type.DATE
+                && "today".equals(value)) {
+            if (operator == Operator.GTE) operator = Operator.FIELD_GTE;
+            else if (operator == Operator.LTE) operator = Operator.FIELD_LTE;
+        }
         if (condition.field() != null && fields.get(condition.field()) == ProfileFields.Type.NUMBER) {
             if (condition.operator() == Operator.IN && value instanceof List<?> values) {
                 value = values.stream().map(this::normalizeNumber).toList();
@@ -32,7 +40,7 @@ public class RuleNormalizationService {
                 value = normalizeNumber(value);
             }
         }
-        return new Condition(condition.operator(), condition.field(), value, rules, condition.reason());
+        return new Condition(operator, condition.field(), value, rules, condition.reason());
     }
 
     private Object normalizeNumber(Object value) {

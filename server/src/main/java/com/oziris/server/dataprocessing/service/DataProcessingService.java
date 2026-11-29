@@ -107,8 +107,9 @@ public class DataProcessingService {
                     log.warn("Document {}, chunk {}, attempt {}: {}", document.id(), label, attempt + 1, error);
                 }
             }
-            // A full array may hide additional rules; subdivide rather than silently truncating it.
-            if (candidates.size() == RuleSchemaService.MAX_RULES && canSplit(chunk, depth)) {
+            // Retry schema/validation failures with feedback before subdividing.
+            // Split a full batch only once its rules are valid.
+            if (errors.isEmpty() && candidates.size() == RuleSchemaService.MAX_RULES && canSplit(chunk, depth)) {
                 splitAndExtract(document, chunk, label, depth, result);
                 return;
             }
@@ -116,7 +117,7 @@ public class DataProcessingService {
                 errors.add("Maximum rules per chunk reached; coverage may be incomplete");
             if (accepted < previousCount)
                 errors.add("Retry returned fewer valid rules than the previous attempt contained");
-            previousCount = Math.max(previousCount, candidates.size());
+            previousCount = Math.max(previousCount, accepted);
             log.info("Document {}, chunk {}, attempt {}: candidates={}, accepted={}, issues={}",
                     document.id(), label, attempt + 1, candidates.size(), accepted, errors.size());
             if (errors.isEmpty()) return;

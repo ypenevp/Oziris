@@ -98,6 +98,62 @@ class DataProcessingRecoveryTests {
         assertFalse(json.contains("\"familyIncome\""));
     }
 
+    @Test
+    void invalidFullBatchExplainsDateAndRetriesBeforeSubdivision() throws Exception {
+        Memory storage = new Memory((SOURCE + " ").repeat(18));
+        try (FakeOllama ai = new FakeOllama((index, request) -> {
+            if (index == 1) {
+                var invalid = java.util.stream.IntStream.range(0, RuleSchemaService.MAX_RULES)
+                        .mapToObj(n -> {
+                            var rule = candidate("Invalid " + n, "E1", "age", 18);
+                            rule.put("validFrom", "today");
+                            return rule;
+                        }).toList();
+                return MAPPER.writeValueAsString(Map.of("done", true, "done_reason", "stop",
+                        "message", Map.of("content", MAPPER.writeValueAsString(Map.of("rules", invalid)))));
+            }
+            assertTrue(request.path("messages").get(1).path("content").asText()
+                    .contains("validFrom: expected yyyy-MM-dd"));
+            return batch(candidate("Corrected", "E1", "age", 18));
+        })) {
+            RuleService.SaveResult result = storage.processing(ai.url(), 2500, 1).process(1L);
+            assertEquals(DocumentStatus.PROCESSED, result.status());
+            assertEquals(1, result.inserted());
+            assertEquals(2, ai.requests.get());
+        }
+    }
+
+    @Test
+    void datesUsePatternAndUnknownValidityCanBeNull() {
+        var schema = MAPPER.readTree(MAPPER.writeValueAsString(
+                new RuleSchemaService().schema(SourceCategory.ADMINISTRATIVE, List.of("E1"))));
+        var fields = schema.path("properties").path("rules").path("items").path("properties");
+        var validity = fields.path("validFrom").path("anyOf");
+        assertEquals("null", validity.get(0).path("type").asText());
+        assertEquals("^[0-9]{4}-[0-9]{2}-[0-9]{2}$", validity.get(1).path("pattern").asText());
+        assertEquals("^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                fields.path("deadlines").path("items").path("properties").path("date")
+                        .path("anyOf").get(1).path("pattern").asText());
+    }
+
+    @Test
+    void dateComparisonTodayBecomesDynamicFieldComparison() {
+        RuleNormalizationService normalization = new RuleNormalizationService();
+        RuleValidationService validation = new RuleValidationService();
+        RuleDefinition source = MAPPER.readValue(MAPPER.writeValueAsString(
+                candidate("Example", SOURCE, "identityCardExpiryDate", "today")), RuleDefinition.class);
+        RuleDefinition rule = normalization.normalize(source);
+        assertEquals(Operator.FIELD_GTE, rule.conditions().operator());
+        assertDoesNotThrow(() -> validation.validate(rule, SOURCE));
+        var evaluator = new com.oziris.server.eligibility.service.ConditionEvaluator();
+        assertEquals(com.oziris.server.eligibility.model.MatchStatus.MATCHED,
+                evaluator.evaluate(rule.conditions(), Map.of("identityCardExpiryDate", java.time.LocalDate.of(2027, 1, 5),
+                        "today", java.time.LocalDate.of(2027, 1, 5))).status());
+        assertEquals(com.oziris.server.eligibility.model.MatchStatus.NOT_MATCHED,
+                evaluator.evaluate(rule.conditions(), Map.of("identityCardExpiryDate", java.time.LocalDate.of(2027, 1, 5),
+                        "today", java.time.LocalDate.of(2027, 1, 6))).status());
+    }
+
     private static Map<String, Object> candidate(String title, String evidence, String field, Object value) {
         Map<String, Object> item = new LinkedHashMap<>();
         item.put("type", "RIGHT"); item.put("title", title); item.put("description", "Synthetic example");

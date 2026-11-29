@@ -56,7 +56,11 @@ public class OllamaClient {
                 Не заменяй семеен или годишен доход с личен месечен доход в EUR. TRUE само ако източникът изрично няма ограничения.
                 При непълни критерии включи UNKNOWN. exceptions=null само ако няма известно изключение.
                 missingFields: липсващи характеристики. KNOWN за необходимо известно поле.
-                FIELD_GTE/FIELD_LTE сравняват дати. Датите са ISO yyyy-MM-dd или null.
+                FIELD_GTE/FIELD_LTE сравняват две полета за дати, напр. {"operator":"FIELD_GTE","field":"identityCardExpiryDate","value":"today","rules":[],"reason":null}.
+                today е име на профилно поле, НЕ дата. Не поставяй "today", "now" или "днес" в validFrom, validTo, deadline.date или стойност на сравнение с конкретна дата.
+                validFrom и validTo са ISO yyyy-MM-dd само ако източникът съдържа конкретната дата; иначе null.
+                ABSOLUTE изисква конкретна дата yyyy-MM-dd. За неизвестен или неподдържан относителен срок ползвай TEXT_ONLY и date=null.
+                При сравнение с текущата дата използвай FIELD_GTE/FIELD_LTE само ако съответства на условието; иначе UNKNOWN, без да гадаеш.
                 Срокове: ABSOLUTE, ANNUAL, PROFILE_DATE_OFFSET (identityCardExpiryDate + offsetDays), TEXT_ONLY.
                 Не превръщай срока за обработка на институцията в срок за гражданина.
                 Заглавия, описания и основания на български. Ако няма основание/институция: "Не е посочено в източника".

@@ -15,7 +15,7 @@ public class RuleSchemaService {
         Map<String, Object> condition = condition(4);
         Map<String, Object> deadline = object(Map.of(
                 "description", type("string"), "type", enumeration("ABSOLUTE", "ANNUAL", "PROFILE_DATE_OFFSET", "TEXT_ONLY"),
-                "date", nullable(type("string")), "month", nullable(type("integer")),
+                "date", nullableDate(), "month", nullable(type("integer")),
                 "day", nullable(type("integer")), "field", nullable(enumeration("identityCardExpiryDate")),
                 "offsetDays", nullable(type("integer"))));
 
@@ -26,8 +26,8 @@ public class RuleSchemaService {
                 Map.entry("legalBasis", type("string")), Map.entry("institution", type("string")),
                 Map.entry("conditions", condition), Map.entry("exceptions", nullable(condition)),
                 Map.entry("benefit", nullable(type("string"))), Map.entry("requiredDocuments", array(type("string"), 20)),
-                Map.entry("deadlines", array(deadline, 10)), Map.entry("validFrom", nullable(type("string"))),
-                Map.entry("validTo", nullable(type("string"))), Map.entry("missingFields", array(type("string"), 20)),
+                Map.entry("deadlines", array(deadline, 10)), Map.entry("validFrom", nullableDate()),
+                Map.entry("validTo", nullableDate()), Map.entry("missingFields", array(type("string"), 20)),
                 Map.entry("evidence", enumeration(evidenceIds.toArray(String[]::new)))));
         return object(Map.of("rules", array(rule, MAX_RULES)));
     }
@@ -46,7 +46,8 @@ public class RuleSchemaService {
             Map<String, Object> value = switch (fieldType) {
                 case NUMBER -> type("number");
                 case BOOLEAN -> type("boolean");
-                case DATE, TEXT -> type("string");
+                case DATE -> isoDate();
+                case TEXT -> type("string");
             };
             String[] comparisons = fieldType == ProfileFields.Type.NUMBER || fieldType == ProfileFields.Type.DATE
                     ? new String[]{"EQ", "NE", "GT", "GTE", "LT", "LTE"} : new String[]{"EQ", "NE"};
@@ -87,6 +88,13 @@ public class RuleSchemaService {
 
     private Map<String, Object> type(String type) { return Map.of("type", type); }
     private Map<String, Object> enumeration(String... values) { return Map.of("type", "string", "enum", List.of(values)); }
+    private Map<String, Object> isoDate() {
+        return Map.of("type", "string", "pattern", "^[0-9]{4}-[0-9]{2}-[0-9]{2}$");
+    }
+    private Map<String, Object> nullableDate() {
+        // Unknown validity/deadline dates must be null, never a symbolic placeholder.
+        return Map.of("anyOf", List.of(type("null"), isoDate()));
+    }
     private Map<String, Object> nullable(Map<String, Object> value) { return Map.of("anyOf", List.of(value, type("null"))); }
     private Map<String, Object> array(Map<String, Object> item, int max) { return Map.of("type", "array", "items", item, "maxItems", max); }
 }

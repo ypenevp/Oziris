@@ -7,6 +7,7 @@ import java.math.BigDecimal;
 import java.text.Normalizer;
 import java.time.LocalDate;
 import java.time.MonthDay;
+import java.time.format.DateTimeParseException;
 import java.util.*;
 
 @Service
@@ -36,7 +37,7 @@ public class RuleValidationService {
         require(rule.missingFields() != null && rule.missingFields().stream().allMatch(this::nonblank), "Invalid missing fields");
         require(rule.deadlines() != null && rule.deadlines().size() <= 20, "Invalid deadlines");
         for (Deadline deadline : rule.deadlines()) validateDeadline(deadline);
-        LocalDate from = date(rule.validFrom()), to = date(rule.validTo());
+        LocalDate from = date(rule.validFrom(), "validFrom"), to = date(rule.validTo(), "validTo");
         require(from == null || to == null || !from.isAfter(to), "Invalid validity period");
     }
 
@@ -90,7 +91,7 @@ public class RuleValidationService {
             case BOOLEAN -> require(value instanceof Boolean, "Expected boolean for " + field);
             case DATE -> {
                 require(value instanceof String, "Expected ISO date");
-                require(date((String) value) != null, "Expected date");
+                require(date((String) value, "condition.value for " + field) != null, "Expected date");
             }
             case TEXT -> {
                 require(value instanceof String s && nonblank(s), "Expected text");
@@ -105,7 +106,7 @@ public class RuleValidationService {
     private void validateDeadline(Deadline d) {
         require(d != null && nonblank(d.description()) && nonblank(d.type()), "Invalid deadline");
         switch (d.type()) {
-            case "ABSOLUTE" -> require(date(d.date()) != null, "Missing absolute deadline");
+            case "ABSOLUTE" -> require(date(d.date(), "deadline.date") != null, "Missing absolute deadline");
             case "ANNUAL" -> {
                 require(d.month() != null && d.day() != null, "Missing annual deadline");
                 MonthDay.of(d.month(), d.day());
@@ -118,7 +119,21 @@ public class RuleValidationService {
         }
     }
 
-    private LocalDate date(String value) { return value == null ? null : LocalDate.parse(value); }
+    private LocalDate date(String value, String field) {
+        if (value == null) return null;
+        if (value.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}")) {
+            try {
+                return LocalDate.parse(value);
+            } catch (DateTimeParseException ignored) {
+                // A syntactically valid string can still be an invalid calendar date.
+            }
+        }
+        String hint = field.startsWith("condition.value")
+                ? "; compare against today using FIELD_GTE/FIELD_LTE if equivalent"
+                : field.startsWith("valid") ? " or null if no explicit date in the source"
+                : "; use TEXT_ONLY for an unsupported relative deadline";
+        throw new IllegalArgumentException(field + ": expected yyyy-MM-dd" + hint);
+    }
     private boolean nonblank(String value) { return value != null && !value.isBlank(); }
     private String normalize(String value) {
         return Normalizer.normalize(value, Normalizer.Form.NFC).replaceAll("(?U)\\s+", " ").strip();
