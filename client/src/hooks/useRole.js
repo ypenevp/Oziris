@@ -1,15 +1,6 @@
 import useAuthStore from "@/store/AuthStore";
-
-function roleFromToken(token) {
-  if (!token) return null;
-  try {
-    const payload = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
-    return JSON.parse(atob(payload)).role ?? null;
-  } catch {
-    return null;
-  }
-}
+import { tokenClaims } from "@/utils/token";
 
 export default function useRole() {
-  return useAuthStore((s) => roleFromToken(s.accessToken));
+  return useAuthStore((s) => tokenClaims(s.accessToken)?.role ?? null);
 }

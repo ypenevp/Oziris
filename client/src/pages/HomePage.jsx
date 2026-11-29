@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
 import { formatDate, daysUntil } from "@/utils/dates";
@@ -33,6 +34,20 @@ function MissingInfo({ missing }) {
   );
 }
 
+const HOME_LIMIT = 10;
+
+function ShowAllButton({ total, expanded, onToggle }) {
+  const { t } = useTranslation();
+  if (total <= HOME_LIMIT) return null;
+  return (
+    <div style={{ paddingTop: theme.space.md }}>
+      <Button variant="secondary" size="sm" iconEnd={expanded ? undefined : "chevronRight"} aria-expanded={expanded} onClick={onToggle}>
+        {expanded ? t("home.showLess") : t("home.showAll", { count: total })}
+      </Button>
+    </div>
+  );
+}
+
 export default function HomePage() {
   const { t, i18n } = useTranslation();
   const location = useLocation();
@@ -48,6 +63,10 @@ export default function HomePage() {
   const { open, done } = splitObligations(obligations.data?.filter((item) => item.type === "OBLIGATION"));
   const firstName = account.data?.firstName;
   const next = open.find((item) => item.dueDate);
+  const [showAllRights, setShowAllRights] = useState(false);
+  const [showAllObligations, setShowAllObligations] = useState(false);
+  const visibleRights = showAllRights ? rights : rights.slice(0, HOME_LIMIT);
+  const visibleObligations = showAllObligations ? open : open.slice(0, HOME_LIMIT);
   const remaining = next ? daysUntil(next.dueDate) : null;
 
   return (
@@ -74,7 +93,7 @@ export default function HomePage() {
           </h2>
           <QueryState query={results} isEmpty={rights.length === 0} empty={t("home.rightsEmpty")} errorMessages={{ 400: "home.onlyBulgarian" }}>
             <ul style={listReset}>
-              {rights.map((r) => (
+              {visibleRights.map((r) => (
                 <li key={r.id} style={{ borderBottom: `1px solid ${theme.border}` }}>
                   <RowLink to={`/results/${r.id}`}>
                     <span style={{ fontSize: theme.size.sm, color: theme.textMuted }}>{t(`types.${r.type}`)}</span>
@@ -83,6 +102,7 @@ export default function HomePage() {
                 </li>
               ))}
             </ul>
+            <ShowAllButton total={rights.length} expanded={showAllRights} onToggle={() => setShowAllRights((v) => !v)} />
           </QueryState>
         </section>
 
@@ -91,7 +111,8 @@ export default function HomePage() {
             {t("home.obligationsTitle")} <span style={{ color: theme.textMuted, fontWeight: theme.weight.regular }}>({open.length})</span>
           </h2>
           <QueryState query={obligations} isEmpty={open.length === 0 && done.length === 0} empty={t("home.obligationsEmpty")} errorMessages={{ 400: "home.onlyBulgarian" }}>
-            <ObligationList items={open} />
+            <ObligationList items={visibleObligations} />
+            <ShowAllButton total={open.length} expanded={showAllObligations} onToggle={() => setShowAllObligations((v) => !v)} />
             {done.length > 0 && (
               <details style={{ paddingTop: theme.space.lg }}><summary style={{ cursor: "pointer", color: theme.primaryText }}>{t("home.doneTitle", { count: done.length })}</summary><ObligationList items={done} /></details>
             )}

@@ -11,6 +11,7 @@ export function DueLine({ item }) {
   const { t, i18n } = useTranslation();
   const date = item.dueDate && formatDate(item.dueDate, i18n.language);
   if (item.completed) return <span style={{ fontSize: theme.size.sm, color: theme.success }}>{t("obligations.doneLabel")}</span>;
+  if (!date && item.deadlineText) return <span style={{ fontSize: theme.size.sm, color: theme.danger, fontWeight: theme.weight.semibold }}>{t("obligations.deadlineText", { text: item.deadlineText })}</span>;
   if (!date) return <span style={{ fontSize: theme.size.sm, color: theme.textMuted }}>{t("obligations.noDate")}</span>;
   return <span style={{ fontSize: theme.size.sm, color: theme.danger, fontWeight: theme.weight.semibold }}>{t(item.overdue ? "obligations.overdue" : "obligations.until", { date })}</span>;
 }
