@@ -143,6 +143,25 @@ h2{font-size:64px;line-height:1.08;letter-spacing:-1.5px;font-weight:700}
 .journey-scenario.future .scenario-result,.journey-scenario.future .journey-scenario-row strong{color:var(--blue)}
 .journey-arrow{font-size:56px;text-align:center;color:var(--blue)}
 
+/* Employment simulation — screen 4 only */
+.employment-simulation .scenario-caption{font-size:22px;font-weight:700;color:var(--blue);margin:0 0 8px}
+.employment-simulation .journey-heading{margin-bottom:18px;font-size:38px}
+.employment-simulation .journey-scenario{min-height:172px;padding:18px 24px;gap:5px}
+.employment-simulation .journey-scenario .label{font-size:22px;margin-bottom:8px}
+.employment-simulation .journey-scenario p{font-size:27px;line-height:1.15}
+.employment-simulation .change{font-weight:700;color:var(--blue)}
+.employment-results{display:grid;grid-template-columns:1.45fr 1fr;gap:18px;margin-top:20px;align-items:stretch}
+.employment-rights,.employment-tax{background:var(--white);border:2px solid var(--line);padding:21px 23px}
+.employment-rights h4{font-size:29px;line-height:1.12;margin-bottom:14px}
+.employment-rights ul{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.employment-rights li{padding-left:30px;position:relative;font-size:25px;line-height:1.18}
+.employment-rights li::before{content:"✓";position:absolute;left:0;color:var(--blue);font-weight:700}
+.employment-tax{border-left:6px solid var(--blue);display:flex;flex-direction:column;justify-content:center;gap:12px}
+.employment-tax h4{font-size:25px;line-height:1.18}
+.employment-tax a{font-size:49px;font-weight:700;line-height:1.05;color:var(--blue);text-decoration:none;white-space:nowrap;letter-spacing:-1.5px}
+.employment-tax a:hover{text-decoration:underline}
+.employment-tax p{font-size:21px;line-height:1.2;color:var(--muted)}
+
 /* 7 — Elena result */
 .case-cards{display:grid;grid-template-columns:1fr 1fr;gap:30px;flex:1;align-content:center;margin:28px 0 22px}
 .resultcard{background:var(--white);border:2px solid var(--line);border-top:6px solid var(--blue);padding:30px 34px;display:flex;flex-direction:column;gap:12px;min-height:420px}
@@ -341,14 +360,39 @@ h2{font-size:64px;line-height:1.08;letter-spacing:-1.5px;font-weight:700}
           <div class="journey-reminder"><svg class="icon" aria-hidden="true"><use href="#mail"/></svg><h4>Напомняне</h4><p>Наближава краен срок за гражданско задължение.</p></div>
         </div>
       </div>
-      <div class="screen" data-screen="3">
-        <h3 class="journey-heading">Какво ще се промени, ако имам второ дете?</h3>
+      <div class="screen employment-simulation" data-screen="3">
+        <p class="scenario-caption">Елена започва първата си работа</p>
+        <h3 class="journey-heading">Какво ще се промени, ако започна работа?</h3>
         <div class="journey-compare">
-          <div class="journey-scenario"><span class="label">Текущ профил</span><svg class="icon" aria-hidden="true"><use href="#person"/></svg><div class="journey-scenario-row"><span>Брой деца</span><strong>1</strong></div><p class="scenario-result">Текущи права и задължения</p></div>
+          <div class="journey-scenario">
+            <span class="label">Текущ профил</span>
+            <p>Студентка</p>
+            <p>Не работи</p>
+            <p>Майка на едно дете</p>
+          </div>
           <div class="journey-arrow" aria-hidden="true">→</div>
-          <div class="journey-scenario future"><span class="label">Бъдещ сценарий</span><svg class="icon" aria-hidden="true"><use href="#family"/></svg><div class="journey-scenario-row"><span>Брой деца</span><strong>2</strong></div><p class="scenario-result">Възможни нови права и задължения</p></div>
+          <div class="journey-scenario future">
+            <span class="label">Бъдещ сценарий</span>
+            <p>Студентка</p>
+            <p class="change">Работи по трудов договор</p>
+            <p>Майка на едно дете</p>
+          </div>
         </div>
-        <p class="journey-note strong">Симулацията не променя реалния профил.</p>
+        <div class="employment-results">
+          <div class="employment-rights">
+            <h4>Нови права и възможности</h4>
+            <ul>
+              <li>Платен годишен отпуск</li>
+              <li>Защита при полагане на нощен и извънреден труд</li>
+              <li>Възможност за данъчно облекчение за дете</li>
+            </ul>
+          </div>
+          <div class="employment-tax">
+            <h4>Потенциално данъчно облекчение за 2026 г.</h4>
+            <a href="https://nra.web.egov.bg/bg/taxes/godishen-danak-varhu-dohdite/danuchni_oblekchenia_za-deca" target="_blank" rel="noopener noreferrer" title="Официален източник — НАП">До 306,78 €</a>
+            <p>При изпълнение на законовите условия.</p>
+          </div>
+        </div>
       </div>
     </div>
   </div>
