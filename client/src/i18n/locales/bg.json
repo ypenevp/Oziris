@@ -329,9 +329,7 @@
     "dayLabel_other": "{{date}}: {{count}} срока",
     "more_one": "+{{count}} още",
     "more_other": "+{{count}} още",
-    "dayEmpty": "Няма срокове за този ден.",
-    "google": "Свържи Google Calendar",
-    "googleUnavailable": "Свързването в момента не е налично."
+    "dayEmpty": "Няма срокове за този ден."
   },
   "profile": {
     "title": "Профил",
