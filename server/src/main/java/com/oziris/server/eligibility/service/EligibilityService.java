@@ -7,7 +7,9 @@ import com.oziris.server.profile.service.ProfileService;
 import com.oziris.server.rule.model.*;
 import com.oziris.server.rule.dto.response.RuleResponse;
 import com.oziris.server.rule.service.RuleService;
+import com.oziris.server.rule.service.RuleValidationService;
 import org.springframework.stereotype.Service;
+import java.text.Normalizer;
 import java.time.*;
 import java.util.*;
 
@@ -17,11 +19,13 @@ public class EligibilityService {
     private final ProfileService profiles;
     private final RuleService rules;
     private final ConditionEvaluator evaluator;
+    private final RuleValidationService validation;
 
-    public EligibilityService(ProfileService profiles, RuleService rules, ConditionEvaluator evaluator) {
+    public EligibilityService(ProfileService profiles, RuleService rules, ConditionEvaluator evaluator, RuleValidationService validation) {
         this.profiles = profiles;
         this.rules = rules;
         this.evaluator = evaluator;
+        this.validation = validation;
     }
 
     public List<EligibilityResult> forUser(Long userId, boolean includeNotMatched) {
@@ -33,10 +37,37 @@ public class EligibilityService {
         Object citizenship = facts.get("citizenship");
         if (citizenship != Citizenship.BULGARIAN)
             throw new IllegalArgumentException("The MVP supports Bulgarian citizens residing in Bulgaria");
-        return rules.activeApproved().stream().filter(rule -> isEffective(rule.rule(), today))
+        return withoutDuplicates(rules.activeApproved().stream()
+                .filter(rule -> isEffective(rule.rule(), today) && validation.isPersonal(rule.rule()))
                 .map(rule -> evaluateRule(rule, facts))
                 .filter(result -> includeNotMatched || result.status() != MatchStatus.NOT_MATCHED)
-                .toList();
+                .toList());
+    }
+
+    private List<EligibilityResult> withoutDuplicates(List<EligibilityResult> results) {
+        Map<String, EligibilityResult> best = new LinkedHashMap<>();
+        for (EligibilityResult result : results) {
+            best.merge(duplicateKey(result.rule().rule()), result,
+                    (current, candidate) -> rank(candidate) < rank(current) ? candidate : current);
+        }
+        return List.copyOf(best.values());
+    }
+
+    private int rank(EligibilityResult result) {
+        return switch (result.status()) {
+            case MATCHED -> 0;
+            case INSUFFICIENT_DATA -> 1;
+            case NOT_MATCHED -> 2;
+        };
+    }
+
+    private String duplicateKey(RuleDefinition rule) {
+        String title = Normalizer.normalize(rule.title() == null ? "" : rule.title(), Normalizer.Form.NFKC)
+                .toLowerCase(Locale.ROOT)
+                .replaceAll("[\\p{Punct}„“”«»–—]", " ")
+                .replaceAll("\\s+", " ")
+                .strip();
+        return rule.type() + "|" + title;
     }
 
     private EligibilityResult evaluateRule(RuleResponse response, Map<String,Object> facts) {
