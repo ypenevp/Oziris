@@ -59,21 +59,62 @@ function Region({ value, onChange }) {
   );
 }
 
+const GRADES = Array.from({ length: 13 }, (_, i) => i);
+
 function Children({ value, onChange }) {
   const { t } = useTranslation();
-  const update = (index, dateOfBirth) => onChange(value.map((child, i) => (i === index ? { ...child, dateOfBirth } : child)));
+  const update = (index, patch) => onChange(value.map((child, i) => (i === index ? { ...child, ...patch } : child)));
+  const label = { fontWeight: theme.weight.semibold };
   return (
-    <div style={{ display: "grid", gap: theme.space.md }}>
+    <div style={{ display: "grid", gap: theme.space.lg }}>
       {value.map((child, index) => (
-        <div key={index} style={{ display: "flex", flexWrap: "wrap", alignItems: "end", gap: theme.space.md }}>
+        <fieldset key={index} style={{ margin: 0, display: "grid", gap: theme.space.md, padding: theme.space.lg, border: `1px solid ${theme.border}`, borderRadius: theme.radius.sm, minWidth: 0 }}>
+          <legend style={{ padding: `0 ${theme.space.xs}`, fontWeight: theme.weight.semibold, fontSize: theme.size.lg }}>{t("questions.childTitle", { number: index + 1 })}</legend>
           <div style={{ display: "grid", gap: theme.space.xs }}>
-            <label htmlFor={`child-${index}`} style={{ fontWeight: theme.weight.semibold }}>
-              {t("questions.childBirth", { number: index + 1 })}
+            <label htmlFor={`child-${index}`} style={label}>
+              {t("questions.childBirthDate")}
             </label>
-            <input id={`child-${index}`} type="date" value={child.dateOfBirth ?? ""} max={todayIso()} min="1900-01-01" onChange={(e) => update(index, e.target.value || null)} style={{ ...bigControl, maxWidth: "16rem" }} />
+            <input id={`child-${index}`} type="date" value={child.dateOfBirth ?? ""} max={todayIso()} min="1900-01-01" onChange={(e) => update(index, { dateOfBirth: e.target.value || null })} style={{ ...bigControl, maxWidth: "16rem" }} />
           </div>
-          <Button variant="dangerQuiet" icon="trash" label={t("questions.removeChild", { number: index + 1 })} onClick={() => onChange(value.filter((_, i) => i !== index))} />
-        </div>
+          <div style={{ display: "grid", gap: theme.space.xs }}>
+            <label htmlFor={`child-${index}-grade`} style={label}>
+              {t("questions.childGrade")}
+            </label>
+            <select id={`child-${index}-grade`} value={child.schoolGrade ?? ""} onChange={(e) => update(index, { schoolGrade: e.target.value === "" ? null : Number(e.target.value) })} style={{ ...bigControl, maxWidth: "16rem" }}>
+              <option value="">{t("questions.childGradeUnknown")}</option>
+              {GRADES.map((grade) => (
+                <option key={grade} value={grade}>
+                  {grade === 0 ? t("questions.childGradePreschool") : t("questions.childGradeValue", { grade })}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div style={{ display: "grid", gap: theme.space.xs }}>
+            <label htmlFor={`child-${index}-disability`} style={label}>
+              {t("questions.childDisability")}
+            </label>
+            <span id={`child-${index}-disability-hint`} style={{ ...mutedText, margin: 0 }}>
+              {t("questions.childDisabilityHint")}
+            </span>
+            <div style={{ display: "flex", alignItems: "center", gap: theme.space.sm }}>
+              <input
+                id={`child-${index}-disability`}
+                inputMode="numeric"
+                autoComplete="off"
+                aria-describedby={`child-${index}-disability-hint`}
+                value={child.disabilityPercentage ?? ""}
+                onChange={(e) => update(index, { disabilityPercentage: e.target.value === "" ? null : /^\d+$/.test(e.target.value) ? Number(e.target.value) : e.target.value })}
+                style={{ ...bigControl, maxWidth: "8rem" }}
+              />
+              <span style={{ fontSize: theme.size.lg }}>%</span>
+            </div>
+          </div>
+          <div>
+            <Button variant="dangerQuiet" size="sm" icon="trash" onClick={() => onChange(value.filter((_, i) => i !== index))}>
+              {t("questions.removeChild", { number: index + 1 })}
+            </Button>
+          </div>
+        </fieldset>
       ))}
       <div>
         <Button variant="secondary" icon="plus" onClick={() => onChange([...value, { dateOfBirth: null, schoolGrade: null, disabilityPercentage: null }])}>
@@ -100,6 +141,7 @@ export default function QuestionStep({ question, value, index, total, onBack, on
     e.preventDefault();
     if (question.kind === "children") {
       if (choice.some((child) => !child.dateOfBirth || child.dateOfBirth > todayIso() || child.dateOfBirth < "1900-01-01")) return setLocalError(t("questions.childDateInvalid"));
+      if (choice.some((child) => child.disabilityPercentage !== null && !(Number.isInteger(child.disabilityPercentage) && child.disabilityPercentage >= 0 && child.disabilityPercentage <= 100))) return setLocalError(t("questions.childDisabilityInvalid"));
       return onNext(choice);
     }
     if (!isText) {

@@ -19,9 +19,8 @@ public class RuleSchemaService {
                 "day", nullable(type("integer")), "field", nullable(enumeration("identityCardExpiryDate")),
                 "offsetDays", nullable(type("integer"))));
 
-        String ruleType = category == SourceCategory.ADMINISTRATIVE ? "OBLIGATION" : "RIGHT";
         Map<String, Object> rule = object(Map.ofEntries(
-                Map.entry("type", enumeration(ruleType)),
+                Map.entry("type", enumeration("RIGHT", "OBLIGATION")),
                 Map.entry("title", type("string")), Map.entry("description", type("string")),
                 Map.entry("legalBasis", type("string")), Map.entry("institution", type("string")),
                 Map.entry("conditions", condition), Map.entry("exceptions", nullable(condition)),

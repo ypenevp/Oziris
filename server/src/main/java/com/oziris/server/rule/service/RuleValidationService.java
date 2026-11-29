@@ -41,6 +41,24 @@ public class RuleValidationService {
         require(from == null || to == null || !from.isAfter(to), "Invalid validity period");
     }
 
+    public void requirePersonal(RuleDefinition rule) {
+        require(isPersonal(rule), "Rule must depend on at least one personal characteristic besides citizenship");
+    }
+
+    public boolean isPersonal(RuleDefinition rule) {
+        return rule != null && dependsOnPerson(rule.conditions());
+    }
+
+    private boolean dependsOnPerson(Condition c) {
+        if (c == null || c.operator() == null) return false;
+        return switch (c.operator()) {
+            case TRUE, UNKNOWN -> false;
+            case FIELD_GTE, FIELD_LTE -> true;
+            case AND, OR, NOT, ANY_CHILD, ALL_CHILD -> c.rules() != null && c.rules().stream().anyMatch(this::dependsOnPerson);
+            default -> c.field() != null && !"citizenship".equals(c.field()) && !"today".equals(c.field());
+        };
+    }
+
     public void validateCondition(Condition c, boolean child, int depth) {
         require(c != null && c.operator() != null && depth < 12, "Invalid condition");
         List<Condition> sub = c.rules() == null ? List.of() : c.rules();

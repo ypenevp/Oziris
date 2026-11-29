@@ -62,7 +62,7 @@ export default function LoginPage() {
               )
             }
           >
-            {apiErrorMessage(login.error, t, { 401: "auth.login.invalid", 403: "auth.login.notVerified" })}
+            {apiErrorMessage(login.error, t, { 401: /inactive/i.test(login.error.message) ? "auth.login.inactive" : "auth.login.invalid", 403: "auth.login.notVerified" })}
           </Notice>
         )}
 

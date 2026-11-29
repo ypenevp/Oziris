@@ -24,6 +24,7 @@
   --color-status-not-applicable: #333b48;
   --color-status-not-applicable-bg: #ffffff;
   --shadow-card: none;
+  --color-backdrop: rgb(17 17 17 / 0.5);
 }
 
 *,
@@ -128,5 +129,6 @@ summary::-webkit-details-marker {
   .oz-row:hover { background: var(--color-surface-sunken); }
   .oz-row:hover .oz-chevron { transform: translateX(3px); }
 }
+.oz-dialog::backdrop { background: var(--color-backdrop); }
 .oz-completing { opacity: 0; transform: translateY(-4px); transition: opacity 240ms ease, transform 240ms ease; }
 .oz-completing .oz-task-title, .oz-checked .oz-task-title { text-decoration: line-through; }

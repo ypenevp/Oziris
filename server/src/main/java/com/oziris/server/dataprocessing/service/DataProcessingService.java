@@ -1,6 +1,5 @@
 package com.oziris.server.dataprocessing.service;
 
-import com.oziris.server.datacollection.entity.SourceCategory;
 import com.oziris.server.datacollection.service.DocumentService;
 import com.oziris.server.datacollection.service.DocumentService.InputDocument;
 import com.oziris.server.rule.model.*;
@@ -95,10 +94,8 @@ public class DataProcessingService {
                 RuleDefinition definition;
                 try {
                     definition = normalization.normalize(mapper.readValue(candidates.get(index), RuleDefinition.class));
-                    RuleType expected = document.category() == SourceCategory.ADMINISTRATIVE
-                            ? RuleType.OBLIGATION : RuleType.RIGHT;
-                    if (definition.type() != expected) throw new IllegalArgumentException("Unexpected rule type; expected " + expected);
                     validation.validate(definition, chunk);
+                    validation.requirePersonal(definition);
                     result.rules.putIfAbsent(rules.identity(definition), definition);
                     accepted++;
                 } catch (RuntimeException ex) {

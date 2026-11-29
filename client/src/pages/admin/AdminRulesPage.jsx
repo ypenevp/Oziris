@@ -1,13 +1,13 @@
 import { useState } from "react";
-import { Navigate, useSearchParams } from "react-router";
+import { useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import Notice from "@/components/auth/Notice";
 import Button from "@/components/ui/Button";
+import Pager from "@/components/ui/Pager";
 import QueryState from "@/components/ui/QueryState";
 import { useApproveRule, useRejectRule, useRules } from "@/hooks/useReview";
-import useRole from "@/hooks/useRole";
 import { theme } from "@/theme/theme";
-import { controlStyle, mutedText, pageStyle } from "@/theme/ui";
+import { controlStyle, mutedText } from "@/theme/ui";
 import { apiErrorMessage } from "@/utils/apiErrors";
 import { formatDate } from "@/utils/dates";
 import { isSafeExternalUrl } from "@/utils/safeUrl";
@@ -36,7 +36,10 @@ function RuleCard({ item }) {
     <article style={{ display: "grid", gap: theme.space.md, padding: theme.space.xl, border: `1px solid ${theme.border}`, borderTop: `4px solid ${d.type === "OBLIGATION" ? theme.danger : theme.primary}`, borderRadius: theme.radius.sm }}>
       <div style={{ display: "flex", flexWrap: "wrap", gap: theme.space.md, alignItems: "baseline", justifyContent: "space-between" }}>
         <span style={label}>{t(`types.${d.type}`)} · #{item.id}</span>
-        <span style={{ fontWeight: theme.weight.semibold }}>{t(`admin.${item.status}`)}</span>
+        <span style={{ fontWeight: theme.weight.semibold }}>
+          {t(`admin.${item.status}`)}
+          {item.autoValidated && ` · ${t("admin.autoValidated")}`}
+        </span>
       </div>
       <h2 style={{ margin: 0, fontSize: theme.size.xl }}>{d.title}</h2>
       {d.description && <p style={{ margin: 0 }}>{d.description}</p>}
@@ -111,18 +114,16 @@ function RuleCard({ item }) {
   );
 }
 
-export default function ReviewPage() {
+export default function AdminRulesPage() {
   const { t } = useTranslation();
-  const role = useRole();
   const [params, setParams] = useSearchParams();
   const status = STATUSES.includes(params.get("status")) ? params.get("status") : "PENDING";
-  const rules = useRules(status, role === "ADMIN");
-  if (role !== "ADMIN") return <Navigate to="/home" replace />;
+  const page = Math.max(0, Number(params.get("page")) || 0);
+  const rules = useRules(status, page);
   const items = rules.data?.content ?? [];
 
   return (
-    <div style={{ ...pageStyle, maxWidth: "56rem" }}>
-      <h1 style={{ margin: 0, fontSize: theme.size.display }}>{t("admin.title")}</h1>
+    <div style={{ display: "grid", gap: theme.space.xl }}>
       <div role="group" aria-label={t("admin.filter")} style={{ display: "flex", flexWrap: "wrap", gap: theme.space.sm }}>
         {STATUSES.map((s) => (
           <Button key={s} size="sm" variant={s === status ? "primary" : "secondary"} aria-pressed={s === status} onClick={() => setParams({ status: s }, { replace: true })}>
@@ -137,6 +138,7 @@ export default function ReviewPage() {
           ))}
         </div>
       </QueryState>
+      <Pager page={page} totalPages={rules.data?.totalPages ?? rules.data?.page?.totalPages} onChange={(next) => setParams({ status, page: String(next) }, { replace: true })} />
     </div>
   );
 }

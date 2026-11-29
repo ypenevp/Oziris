@@ -1,4 +1,4 @@
-import { createBrowserRouter } from "react-router";
+import { createBrowserRouter, Navigate } from "react-router";
 import AppLayout from "@/components/AppLayout";
 import RequireProfile from "@/components/RequireProfile";
 import AuthLayout from "@/components/auth/AuthLayout";
@@ -11,9 +11,12 @@ import NotFoundPage from "@/pages/NotFoundPage";
 import CalculatorPage from "@/pages/app/CalculatorPage";
 import CalendarPage from "@/pages/app/CalendarPage";
 import ProfilePage from "@/pages/app/ProfilePage";
-import ReviewPage from "@/pages/app/ReviewPage";
 import QuestionsPage from "@/pages/app/QuestionsPage";
 import ResultDetailPage from "@/pages/app/ResultDetailPage";
+import AdminDataPage from "@/pages/admin/AdminDataPage";
+import AdminLayout from "@/pages/admin/AdminLayout";
+import AdminRulesPage from "@/pages/admin/AdminRulesPage";
+import AdminUsersPage from "@/pages/admin/AdminUsersPage";
 import ForgotPasswordPage from "@/pages/auth/ForgotPasswordPage";
 import LoginPage from "@/pages/auth/LoginPage";
 import RegisterPage from "@/pages/auth/RegisterPage";
@@ -32,6 +35,17 @@ export const router = createBrowserRouter([
         children: [
           { path: "questions", element: <QuestionsPage /> },
           {
+            path: "admin",
+            element: <AdminLayout />,
+            children: [
+              { index: true, element: <Navigate to="/admin/rules" replace /> },
+              { path: "rules", element: <AdminRulesPage /> },
+              { path: "data", element: <AdminDataPage /> },
+              { path: "users", element: <AdminUsersPage /> },
+            ],
+          },
+          { path: "admin/review", element: <Navigate to="/admin/rules" replace /> },
+          {
             element: <RequireProfile />,
             children: [
               { path: "home", element: <HomePage /> },
@@ -39,7 +53,6 @@ export const router = createBrowserRouter([
               { path: "calendar", element: <CalendarPage /> },
               { path: "calculator", element: <CalculatorPage /> },
               { path: "profile", element: <ProfilePage /> },
-              { path: "admin/review", element: <ReviewPage /> },
             ],
           },
         ],

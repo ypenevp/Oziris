@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import ObligationList from "@/components/ObligationList";
@@ -15,8 +14,6 @@ import { calendarDays, moveMonth } from "@/utils/calendar";
 export default function CalendarPage() {
   const { t, i18n } = useTranslation();
   const [params, setParams] = useSearchParams();
-  const obligations = useObligations();
-  const [googleUnavailable, setGoogleUnavailable] = useState(false);
   const wide = useMediaQuery("(min-width: 65em)");
   const small = !useMediaQuery("(min-width: 43em)");
   const today = todayIso();
@@ -26,6 +23,7 @@ export default function CalendarPage() {
   const dates = calendarDays(month);
   const selected = dates.includes(day) ? day : month === monthKey(today) ? today : `${month}-01`;
   const mode = params.get("view") === "list" ? "list" : "month";
+  const obligations = useObligations(mode === "month" ? { from: dates[0], to: dates.at(-1) } : undefined);
   const entries = (obligations.data ?? []).filter((item) => item.dueDate && !item.completed);
   const dayItems = entries.filter((item) => item.dueDate === selected);
   const groups = entries.reduce((acc, item) => { (acc[monthKey(item.dueDate)] ??= []).push(item); return acc; }, {});
@@ -39,7 +37,6 @@ export default function CalendarPage() {
         <h1 style={{ margin: 0, fontSize: theme.size.display, fontWeight: theme.weight.semibold }}>{t("calendar.title")}</h1>
         <div style={{ display: "flex", flexWrap: "wrap", gap: theme.space.xs }}><Button variant={mode === "month" ? "primary" : "secondary"} size="sm" onClick={() => update({ view: "month" })} aria-pressed={mode === "month"}>{t("calendar.monthView")}</Button><Button variant={mode === "list" ? "primary" : "secondary"} size="sm" onClick={() => update({ view: "list" })} aria-pressed={mode === "list"}>{t("calendar.allDeadlines")}</Button></div>
       </header>
-      <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: theme.space.md }}><Button variant="secondary" size="sm" icon="calendar" onClick={() => setGoogleUnavailable(true)}>{t("calendar.google")}</Button>{googleUnavailable && <span role="status" style={{ color: theme.textMuted, fontSize: theme.size.sm }}>{t("calendar.googleUnavailable")}</span>}</div>
       <ReminderSettings />
       <QueryState query={obligations} errorMessages={{ 400: "home.onlyBulgarian" }}>
         {mode === "month" ? <div style={{ display: "grid", gridTemplateColumns: wide ? "minmax(0, 1fr) minmax(15rem, .38fr)" : "minmax(0, 1fr)", gap: theme.space.xl, alignItems: "start" }}>

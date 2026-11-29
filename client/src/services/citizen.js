@@ -1,9 +1,13 @@
 import { ApiError } from "@/services/apiClient";
 import { getCalendarEvents, getEligibility, setCalendarEventCompleted, simulate } from "@/services/eligibilityApi";
 import { getCitizenProfile, updateCitizenProfile } from "@/services/profileApi";
+import useAuthStore from "@/store/AuthStore";
+import useLocalCompletionStore from "@/store/LocalCompletionStore";
 import { todayIso } from "@/utils/dates";
+import { dedupeBy, normalizeTitle } from "@/utils/dedupe";
 import { findLifeEvent } from "@/utils/lifeEvents";
 import { editableFromProfile, missingProfileFields } from "@/utils/profileFields";
+import { tokenClaims } from "@/utils/token";
 
 export { getCitizenProfile, createCitizenProfile, updateCitizenProfile, getRegions } from "@/services/profileApi";
 export { LIFE_EVENTS } from "@/utils/lifeEvents";
@@ -30,6 +34,17 @@ function toSummary(rule, status, missingFields, sourceMayBeStale) {
 
 const fromEligibility = (item) => toSummary(item.rule, item.status, item.missingFields, item.sourceMayBeStale);
 
+const STATUS_RANK = { MATCH: 0, UNKNOWN: 1, NO_MATCH: 2 };
+function isBetterResult(a, b) {
+  if (STATUS_RANK[a.status] !== STATUS_RANK[b.status]) return STATUS_RANK[a.status] < STATUS_RANK[b.status];
+  if ((a.lastVerifiedAt ?? "") !== (b.lastVerifiedAt ?? "")) return (a.lastVerifiedAt ?? "") > (b.lastVerifiedAt ?? "");
+  return Number(a.id) > Number(b.id);
+}
+
+const dedupeResults = (items) => dedupeBy(items, (r) => `${r.type}|${normalizeTitle(r.title)}`, isBetterResult);
+
+const currentUserId = () => tokenClaims(useAuthStore.getState().accessToken)?.sub ?? "anonymous";
+
 function toObligation(event, today) {
   return {
     occurrenceId: event.id,
@@ -45,7 +60,7 @@ function toObligation(event, today) {
 }
 
 export async function getResults({ type, status } = {}, { signal } = {}) {
-  const items = (await getEligibility({ signal })).map(fromEligibility);
+  const items = dedupeResults((await getEligibility({ signal })).map(fromEligibility));
   return { items: items.filter((r) => (!type || r.type === type) && (!status || r.status === status)) };
 }
 
@@ -88,18 +103,44 @@ export async function getResult(id, { signal, eventType } = {}) {
   };
 }
 
-export async function getObligations({ signal } = {}) {
-  const [items, events] = await Promise.all([getEligibility({ signal }), getCalendarEvents({ signal })]);
+export async function getObligations({ signal, from, to } = {}) {
+  const [items, events] = await Promise.all([getEligibility({ signal }), getCalendarEvents({ signal, from, to })]);
   const today = todayIso();
-  const dated = events.map((e) => toObligation(e, today));
-  const withDates = new Set(dated.map((o) => o.resultId));
-  const undated = items
-    .filter((i) => i.status === "MATCHED" && i.rule.rule.type === "OBLIGATION" && !withDates.has(String(i.rule.id)))
-    .map((i) => ({ occurrenceId: `rule-${i.rule.id}`, resultId: String(i.rule.id), type: "OBLIGATION", title: i.rule.rule.title, description: null, dueDate: null, completed: false, overdue: false, completable: false }));
+  const userId = currentUserId();
+  const { isDone } = useLocalCompletionStore.getState();
+  const dated = dedupeBy(
+    events.map((e) => toObligation(e, today)),
+    (o) => `${o.type}|${normalizeTitle(o.title)}|${o.dueDate}`,
+    (a, b) => a.completed && !b.completed
+  );
+  const datedTitles = new Set(dated.map((o) => `${o.type}|${normalizeTitle(o.title)}`));
+  const undated = dedupeBy(
+    items
+      .filter((i) => i.status === "MATCHED" && i.rule.rule.type === "OBLIGATION" && !datedTitles.has(`OBLIGATION|${normalizeTitle(i.rule.rule.title)}`))
+      .map((i) => ({
+        occurrenceId: `rule-${i.rule.id}`,
+        resultId: String(i.rule.id),
+        type: "OBLIGATION",
+        title: i.rule.rule.title,
+        description: null,
+        deadlineText: (i.rule.rule.deadlines ?? []).map((d) => d.description).find(Boolean) ?? null,
+        dueDate: null,
+        completed: isDone(userId, String(i.rule.id)),
+        overdue: false,
+        completable: true,
+        local: true,
+      })),
+    (o) => normalizeTitle(o.title),
+    (a, b) => Boolean(a.deadlineText) && !b.deadlineText
+  );
   return [...dated, ...undated].sort((a, b) => (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999"));
 }
 
 export async function setObligationCompleted(item, completed) {
+  if (item.local) {
+    useLocalCompletionStore.getState().setDone(currentUserId(), item.resultId, completed);
+    return { ...item, completed };
+  }
   if (!item.completable) throw new ApiError("This obligation has no date to mark", { status: 400 });
   return toObligation(await setCalendarEventCompleted(item.occurrenceId, item.dueDate, completed), todayIso());
 }

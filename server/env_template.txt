@@ -37,3 +37,6 @@ OLLAMA_NUM_PREDICT=4096
 
 REMINDERS_ENABLED=true
 REMINDERS_CRON=0 0 9 * * *
+
+#for links in emails
+FRONTEND_URL=http://localhost:5173
