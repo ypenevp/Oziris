@@ -64,7 +64,7 @@ public class DocumentService {
     public void fail(Long id, String message) {
         repository.findById(id).ifPresent(d -> {
             if (d.getStatus() != DocumentStatus.PROCESSED) {
-                d.setStatus(DocumentStatus.FAILED);
+                if (d.getStatus() != DocumentStatus.PARTIAL) d.setStatus(DocumentStatus.FAILED);
                 d.setError(message == null ? "Processing failed" : message.substring(0, Math.min(1000, message.length())));
             }
         });

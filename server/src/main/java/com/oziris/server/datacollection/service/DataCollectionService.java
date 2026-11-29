@@ -1,6 +1,7 @@
 package com.oziris.server.datacollection.service;
 
 import com.oziris.server.datacollection.entity.SourceCategory;
+import com.oziris.server.datacollection.entity.DocumentStatus;
 import com.oziris.server.datacollection.repository.GovernmentDocumentRepository;
 import com.oziris.server.dataprocessing.service.DataProcessingService;
 import com.oziris.server.rule.service.RuleService;
@@ -99,10 +100,14 @@ public class DataCollectionService {
             for (Long id : repository.findUnprocessedLatestIds()) {
                 if (Thread.currentThread().isInterrupted()) break;
                 try {
-                    generated += processing.process(id);
-                    processed++;
+                    var result = processing.process(id);
+                    generated += result.inserted();
+                    if (result.status() == DocumentStatus.PROCESSED) processed++;
+                    if (result.status() != DocumentStatus.PROCESSED)
+                        errors.add("Document " + id + ": " + result.status() + " (" + result.errors().size() + " issues)");
+                    log.info("Document {}: status={}, new rules={}, issues={}", id, result.status(), result.inserted(), result.errors().size());
                 } catch (Exception ex) {
-                    documents.fail(id, ex.getClass().getSimpleName());
+                    documents.fail(id, ex.getMessage() == null ? ex.getClass().getSimpleName() : ex.getMessage());
                     recordError(errors, "Processing document " + id, ex);
                 }
                 status = new JobStatus("RUNNING", started, null, fetched, changed, processed, generated, List.copyOf(errors));
@@ -110,6 +115,15 @@ public class DataCollectionService {
         } catch (Exception ex) {
             recordError(errors, "Refresh", ex);
         } finally {
+            boolean interrupted = Thread.interrupted();
+            try {
+                processing.releaseModel();
+            } catch (Exception ex) {
+                recordError(errors, "Ollama model release (idle timeout remains in effect)", ex);
+            } finally {
+                if (interrupted) Thread.currentThread().interrupt();
+            }
+            if (interrupted) errors.add("Collection interrupted");
             status = new JobStatus(errors.isEmpty() ? "SUCCESS" : "COMPLETED_WITH_ERRORS", started, Instant.now(),
                     fetched, changed, processed, generated, List.copyOf(errors));
             log.info("Government data refresh: {}", status);

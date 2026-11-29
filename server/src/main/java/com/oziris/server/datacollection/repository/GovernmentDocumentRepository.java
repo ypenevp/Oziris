@@ -21,7 +21,14 @@ public interface GovernmentDocumentRepository extends JpaRepository<GovernmentDo
             """, countQuery = "SELECT COUNT(d) FROM GovernmentDocument d")
     Page<DocumentSummary> summaries(Pageable page);
 
+    boolean existsBySourceUrlAndActiveTrueAndIdNot(String sourceUrl, Long id);
+
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT d FROM GovernmentDocument d WHERE d.id = :id")
+    Optional<GovernmentDocument> findByIdForUpdate(@org.springframework.data.repository.query.Param("id") Long id);
+
     @Modifying
-    @Query("UPDATE GovernmentDocument d SET d.active = false WHERE d.sourceUrl = :url AND d.active = true")
-    void deactivateSource(@org.springframework.data.repository.query.Param("url") String url);
+    @Query("UPDATE GovernmentDocument d SET d.active = false WHERE d.sourceUrl = :url AND d.active = true AND d.id <> :id")
+    void deactivateOtherVersions(@org.springframework.data.repository.query.Param("url") String url,
+                                 @org.springframework.data.repository.query.Param("id") Long id);
 }
