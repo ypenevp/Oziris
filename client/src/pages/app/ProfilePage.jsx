@@ -12,7 +12,6 @@ import PageHeader from "@/components/ui/PageHeader";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { useCitizenProfile, useDeleteAccount, useRegions, useUpdateCitizenProfile } from "@/hooks/useCitizen";
 import { useProfile } from "@/hooks/useProfile";
-import useRole from "@/hooks/useRole";
 import { theme } from "@/theme/theme";
 import { mutedText, readingPage } from "@/theme/ui";
 import { apiErrorMessage } from "@/utils/apiErrors";
@@ -104,7 +103,6 @@ export default function ProfilePage() {
   const account = useProfile();
   const profile = useCitizenProfile();
   const regions = useRegions();
-  const role = useRole();
   const p = profile.data;
   const values = editableFromProfile(p);
   const save = (id, value) => update.mutate({ ...values, [id]: value });
@@ -126,7 +124,6 @@ export default function ProfilePage() {
       {update.isError && <Notice>{apiErrorMessage(update.error, t)}</Notice>}
       <div role="status" style={{ color: theme.success }}>{update.isSuccess ? t("profile.savedShort") : ""}</div>
       <LockedSection profile={p} />
-      {role === "ADMIN" && <div><Button to="/admin/review" iconEnd="chevronRight">{t("admin.title")}</Button></div>}
       <div><Button variant="secondary" icon="logout" loading={logout.isPending} onClick={() => logout.mutate()}>{t("nav.logout")}</Button></div>
       <PrivacySection />
     </div>

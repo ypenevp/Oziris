@@ -3,11 +3,11 @@ import { approveRule, listRules, rejectRule } from "@/services/review";
 
 export const reviewKeys = {
   all: ["admin", "rules"],
-  list: (status) => ["admin", "rules", status],
+  list: (status, page) => ["admin", "rules", status, page],
 };
 
-export function useRules(status, enabled) {
-  return useQuery({ queryKey: reviewKeys.list(status), queryFn: ({ signal }) => listRules({ status }, { signal }), enabled });
+export function useRules(status, page = 0) {
+  return useQuery({ queryKey: reviewKeys.list(status, page), queryFn: ({ signal }) => listRules({ status, page }, { signal }) });
 }
 
 function useReviewMutation(mutationFn) {

@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next";
 import CompletionFeedback from "@/components/CompletionFeedback";
 import Logo from "@/components/Logo";
 import Button from "@/components/ui/Button";
-import { NAV_ITEMS } from "@/components/navItems";
+import { ADMIN_ITEM, NAV_ITEMS } from "@/components/navItems";
+import useRole from "@/hooks/useRole";
 import useIdleLogout from "@/hooks/useIdleLogout";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useProfile } from "@/hooks/useProfile";
@@ -12,9 +13,11 @@ import { theme } from "@/theme/theme";
 
 function Navigation({ wide }) {
   const { t } = useTranslation();
+  const role = useRole();
+  const items = role === "ADMIN" ? [...NAV_ITEMS, ADMIN_ITEM] : NAV_ITEMS;
   return (
     <nav aria-label={t("nav.main")} style={{ display: "flex", alignSelf: "stretch", gap: wide ? theme.space.xxl : theme.space.md, order: wide ? 0 : 2, flex: wide ? "0 1 auto" : "1 1 100%", justifyContent: wide ? "flex-start" : "space-between", flexWrap: "wrap" }}>
-      {NAV_ITEMS.map((item) => (
+      {items.map((item) => (
         <NavLink key={item.to} to={item.to} end={item.end} style={({ isActive }) => ({ display: "flex", alignItems: "center", minHeight: theme.layout.tapTarget, padding: `0 ${theme.space.xs}`, color: isActive ? theme.primaryText : theme.textMuted, textDecoration: "none", fontSize: theme.size.sm, fontWeight: theme.weight.semibold, borderBottom: `3px solid ${isActive ? theme.primary : "transparent"}` })}>
           {t(wide ? `nav.${item.key}` : `nav.${item.key}Short`, { defaultValue: t(`nav.${item.key}`) })}
         </NavLink>

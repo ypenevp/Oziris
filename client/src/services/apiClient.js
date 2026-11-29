@@ -55,7 +55,7 @@ async function runRefresh() {
   }
 }
 
-async function request(method, path, { body, signal, headers, auth = true } = {}, isRetry = false) {
+async function request(method, path, { body, signal, headers, auth = true, responseType = "json" } = {}, isRetry = false) {
   const accessToken = auth ? useAuthStore.getState().accessToken : null;
 
   let response;
@@ -79,14 +79,14 @@ async function request(method, path, { body, signal, headers, auth = true } = {}
 
   if (response.status === 401 && auth && !isRetry && useAuthStore.getState().refreshToken) {
     const refreshed = await refreshSession();
-    if (refreshed) return request(method, path, { body, signal, headers, auth }, true);
+    if (refreshed) return request(method, path, { body, signal, headers, auth, responseType }, true);
   }
 
-  const data = await readBody(response);
   if (!response.ok) {
+    const data = await readBody(response);
     throw new ApiError(errorMessage(data, response.status), { status: response.status, data });
   }
-  return data;
+  return responseType === "blob" ? response.blob() : readBody(response);
 }
 
 export const api = {
