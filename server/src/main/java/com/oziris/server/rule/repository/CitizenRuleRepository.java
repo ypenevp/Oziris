@@ -24,6 +24,8 @@ public interface CitizenRuleRepository extends JpaRepository<CitizenRule, Long> 
     @Query("SELECT r FROM CitizenRule r JOIN FETCH r.document d WHERE d.active = true AND r.status = com.oziris.server.rule.entity.RuleStatus.PENDING")
     List<CitizenRule> findActivePending();
 
+    List<CitizenRule> findByDocumentId(Long documentId);
+
     boolean existsByDocumentSourceUrlAndDocumentActiveTrue(String sourceUrl);
 
     Page<CitizenRule> findByStatus(RuleStatus status, Pageable pageable);

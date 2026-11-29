@@ -4,6 +4,7 @@ import com.oziris.server.rule.model.*;
 import com.oziris.server.profile.entity.*;
 import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
+import java.text.Normalizer;
 import java.time.LocalDate;
 import java.time.MonthDay;
 import java.util.*;
@@ -16,12 +17,19 @@ public class RuleValidationService {
             "studentStatus", StudentStatus.class, "employmentStatus", EmploymentStatus.class
     );
 
+    public static Map<String, List<String>> enumValues() {
+        Map<String, List<String>> values = new TreeMap<>();
+        ENUMS.forEach((field, type) -> values.put(field, Arrays.stream(type.getEnumConstants())
+                .map(Enum::name).toList()));
+        return Collections.unmodifiableMap(values);
+    }
+
     public void validate(RuleDefinition rule, String sourceText) {
         require(rule != null && rule.type() != null, "Missing rule type");
         require(nonblank(rule.title()) && rule.title().length() <= 300 && nonblank(rule.description()), "Missing title or description");
         require(nonblank(rule.legalBasis()) && nonblank(rule.institution()), "Missing legal basis or institution");
         require(nonblank(rule.evidence()) && normalize(rule.evidence()).length() >= 20
-                && normalize(sourceText).contains(normalize(rule.evidence())), "Evidence not found in source");
+                && sourceText != null && normalize(sourceText).contains(normalize(rule.evidence())), "Evidence not found in source");
         validateCondition(rule.conditions(), false, 0);
         if (rule.exceptions() != null) validateCondition(rule.exceptions(), false, 0);
         require(rule.requiredDocuments() != null && rule.requiredDocuments().stream().allMatch(this::nonblank), "Invalid documents");
@@ -35,6 +43,9 @@ public class RuleValidationService {
     public void validateCondition(Condition c, boolean child, int depth) {
         require(c != null && c.operator() != null && depth < 12, "Invalid condition");
         List<Condition> sub = c.rules() == null ? List.of() : c.rules();
+        if (Set.of(Operator.AND, Operator.OR, Operator.NOT, Operator.ANY_CHILD, Operator.ALL_CHILD).contains(c.operator())) {
+            require(c.field() == null && c.value() == null, "Logical groups must not contain a field or value");
+        }
         switch (c.operator()) {
             case AND, OR -> {
                 require(!sub.isEmpty() && sub.size() <= 30, "Invalid logical group");
@@ -48,11 +59,11 @@ public class RuleValidationService {
                 require(!child && sub.size() == 1, "Child operator takes one condition");
                 validateCondition(sub.getFirst(), true, depth + 1);
             }
-            case UNKNOWN -> require(nonblank(c.reason()) && sub.isEmpty(), "Missing unknown condition reason");
-            case TRUE -> require(sub.isEmpty(), "Invalid TRUE condition");
+            case UNKNOWN -> require(nonblank(c.reason()) && sub.isEmpty() && c.field() == null && c.value() == null, "Invalid UNKNOWN condition");
+            case TRUE -> require(sub.isEmpty() && c.field() == null && c.value() == null, "Invalid TRUE condition");
             default -> {
                 Map<String, ProfileFields.Type> fields = child ? ProfileFields.CHILD : ProfileFields.PROFILE;
-                require(c.field() != null && fields.containsKey(c.field()) && sub.isEmpty(), "Unknown profile field");
+                require(c.field() != null && fields.containsKey(c.field()) && sub.isEmpty(), "Unknown profile field: " + c.field());
                 ProfileFields.Type type = fields.get(c.field());
                 if (Set.of(Operator.GT, Operator.GTE, Operator.LT, Operator.LTE).contains(c.operator())) {
                     require(type == ProfileFields.Type.NUMBER || type == ProfileFields.Type.DATE, "Invalid comparison");
@@ -73,10 +84,10 @@ public class RuleValidationService {
     private void validateValue(String field, ProfileFields.Type type, Object value, boolean child) {
         switch (type) {
             case NUMBER -> {
-                require(value instanceof Number, "Expected number");
+                require(value instanceof Number, "Expected number for " + field);
                 new BigDecimal(value.toString());
             }
-            case BOOLEAN -> require(value instanceof Boolean, "Expected boolean");
+            case BOOLEAN -> require(value instanceof Boolean, "Expected boolean for " + field);
             case DATE -> {
                 require(value instanceof String, "Expected ISO date");
                 require(date((String) value) != null, "Expected date");
@@ -109,7 +120,9 @@ public class RuleValidationService {
 
     private LocalDate date(String value) { return value == null ? null : LocalDate.parse(value); }
     private boolean nonblank(String value) { return value != null && !value.isBlank(); }
-    private String normalize(String value) { return value.replaceAll("\\s+", " ").trim(); }
+    private String normalize(String value) {
+        return Normalizer.normalize(value, Normalizer.Form.NFC).replaceAll("(?U)\\s+", " ").strip();
+    }
     private void require(boolean condition, String message) {
         if (!condition) throw new IllegalArgumentException(message);
     }
