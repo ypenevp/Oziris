@@ -15,7 +15,6 @@ import { calendarDays, moveMonth } from "@/utils/calendar";
 export default function CalendarPage() {
   const { t, i18n } = useTranslation();
   const [params, setParams] = useSearchParams();
-  const obligations = useObligations();
   const [googleUnavailable, setGoogleUnavailable] = useState(false);
   const wide = useMediaQuery("(min-width: 65em)");
   const small = !useMediaQuery("(min-width: 43em)");
@@ -26,6 +25,7 @@ export default function CalendarPage() {
   const dates = calendarDays(month);
   const selected = dates.includes(day) ? day : month === monthKey(today) ? today : `${month}-01`;
   const mode = params.get("view") === "list" ? "list" : "month";
+  const obligations = useObligations(mode === "month" ? { from: dates[0], to: dates.at(-1) } : undefined);
   const entries = (obligations.data ?? []).filter((item) => item.dueDate && !item.completed);
   const dayItems = entries.filter((item) => item.dueDate === selected);
   const groups = entries.reduce((acc, item) => { (acc[monthKey(item.dueDate)] ??= []).push(item); return acc; }, {});

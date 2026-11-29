@@ -3,7 +3,11 @@ import { api } from "@/services/apiClient";
 export const getEligibility = ({ includeNotMatched = false, signal } = {}) =>
   api.get(`/api/v1/eligibility${includeNotMatched ? "?includeNotMatched=true" : ""}`, { signal });
 
-export const getCalendarEvents = ({ signal } = {}) => api.get("/api/v1/calendar", { signal });
+export function getCalendarEvents({ from, to, signal } = {}) {
+  const params = new URLSearchParams(Object.entries({ from, to }).filter(([, v]) => v));
+  const query = params.toString();
+  return api.get(`/api/v1/calendar${query ? `?${query}` : ""}`, { signal });
+}
 
 export const setCalendarEventCompleted = (key, dueDate, completed) =>
   api.patch(`/api/v1/calendar/${encodeURIComponent(key)}?dueDate=${encodeURIComponent(dueDate)}`, { completed });

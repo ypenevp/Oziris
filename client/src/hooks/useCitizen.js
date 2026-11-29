@@ -25,7 +25,7 @@ export const citizenKeys = {
   derived: ["derived"],
   results: (lang, filters) => ["derived", "results", lang, filters],
   result: (lang, id, eventType) => ["derived", "result", lang, id, eventType ?? null],
-  obligations: (lang) => ["derived", "obligations", lang],
+  obligations: (lang, range) => ["derived", "obligations", lang, range ?? null],
 };
 
 const useLang = () => useTranslation().i18n.language;
@@ -76,11 +76,12 @@ export function useResult(id, eventType) {
   });
 }
 
-export function useObligations() {
+export function useObligations(range) {
   const lang = useLang();
   return useQuery({
-    queryKey: citizenKeys.obligations(lang),
-    queryFn: ({ signal }) => getObligations({ signal }),
+    queryKey: citizenKeys.obligations(lang, range),
+    queryFn: ({ signal }) => getObligations({ signal, ...range }),
+    placeholderData: (previous) => previous,
   });
 }
 
