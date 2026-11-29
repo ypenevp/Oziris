@@ -39,4 +39,24 @@ class AutoValidationTests {
         assertNotNull(approved.validatedAt());
         assertNull(approved.validatedBy());
     }
+
+    @Test
+    void keepsValidRulesOnPartialImportAndDeduplicatesRetry() {
+        String url = "https://example.invalid/" + UUID.randomUUID();
+        String text = "Synthetic evidence for partial processing integration test only.";
+        documents.store(new SourceDocument(url, SourceCategory.SOCIAL_ASSISTANCE, "Test", "text/plain",
+                text.getBytes(StandardCharsets.UTF_8), text));
+        Long id = repository.findFirstBySourceUrlOrderByVersionDesc(url).orElseThrow().getId();
+        var rule = new RuleDefinition(RuleType.RIGHT, "Partial example", "Synthetic example", "Test basis", "Test institution",
+                new Condition(Operator.GTE, "age", 18, List.of(), null), null, null, List.of(), List.of(), null, null, List.of(), text);
+        var partial = rules.saveExtraction(id, List.of(rule), List.of("Some candidates failed"));
+        assertEquals(1, partial.inserted());
+        assertEquals(com.oziris.server.datacollection.entity.DocumentStatus.PARTIAL, partial.status());
+        assertEquals(1L, rules.activeApproved().stream().filter(r -> r.documentId().equals(id)).count());
+
+        var complete = rules.saveExtraction(id, List.of(rule), List.of());
+        assertEquals(0, complete.inserted());
+        assertEquals(com.oziris.server.datacollection.entity.DocumentStatus.PROCESSED, complete.status());
+        assertEquals(1L, rules.activeApproved().stream().filter(r -> r.documentId().equals(id)).count());
+    }
 }
