@@ -1,37 +1,29 @@
-@font-face {
-  font-family: "IBM Plex Sans";
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: swap;
-  src: url("/fonts/plex-sans-cyrillic-ext.woff2") format("woff2");
-  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
-}
-
-@font-face {
-  font-family: "IBM Plex Sans";
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: swap;
-  src: url("/fonts/plex-sans-cyrillic.woff2") format("woff2");
-  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
-}
-
-@font-face {
-  font-family: "IBM Plex Sans";
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: swap;
-  src: url("/fonts/plex-sans-latin-ext.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-
-@font-face {
-  font-family: "IBM Plex Sans";
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: swap;
-  src: url("/fonts/plex-sans-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+:root {
+  color-scheme: light;
+  --font-text: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-sunken: #f2f3f5;
+  --color-text: #111111;
+  --color-text-muted: #333b48;
+  --color-border: #9aa3b0;
+  --color-border-strong: #4a5566;
+  --color-primary: #0f5257;
+  --color-primary-text: #0b4549;
+  --color-on-primary: #ffffff;
+  --color-focus: #0f5257;
+  --color-danger: #b3261e;
+  --color-danger-bg: #ffffff;
+  --color-success: #1a6634;
+  --color-success-bg: #ffffff;
+  --color-status-applicable: #1a6634;
+  --color-status-applicable-bg: #ffffff;
+  --color-status-unknown: #7a4600;
+  --color-status-unknown-bg: #ffffff;
+  --color-status-not-applicable: #333b48;
+  --color-status-not-applicable-bg: #ffffff;
+  --shadow-card: none;
 }
 
 *,
@@ -60,9 +52,15 @@
     box-shadow: inset 0 0 0 999px rgb(127 127 127 / 0.14);
   }
 
-  .oz-card-link:hover {
-    transform: translateY(-2px);
+  .oz-option:hover,
+  .oz-row:hover,
+  .oz-value:not(:disabled):hover {
+    background: var(--color-surface-sunken);
   }
+}
+
+summary::-webkit-details-marker {
+  display: none;
 }
 
 .oz-btn:active {
@@ -93,7 +91,7 @@
 
 @media (forced-colors: active) {
   .oz-btn,
-  .oz-card-link {
+  .oz-value {
     border: 1px solid ButtonText;
   }
 
@@ -107,3 +105,28 @@
     transform: rotate(360deg);
   }
 }
+
+.oz-avatar-tooltip {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  z-index: 20;
+  padding: 0.45rem 0.7rem;
+  background: var(--color-text);
+  color: var(--color-surface);
+  border-radius: 0.25rem;
+  white-space: nowrap;
+  font-size: 0.9rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms ease;
+}
+.oz-avatar:hover .oz-avatar-tooltip,
+.oz-avatar:focus-visible .oz-avatar-tooltip { opacity: 1; }
+.oz-chevron { transition: transform 140ms ease; }
+@media (hover: hover) {
+  .oz-row:hover { background: var(--color-surface-sunken); }
+  .oz-row:hover .oz-chevron { transform: translateX(3px); }
+}
+.oz-completing { opacity: 0; transform: translateY(-4px); transition: opacity 240ms ease, transform 240ms ease; }
+.oz-completing .oz-task-title, .oz-checked .oz-task-title { text-decoration: line-through; }

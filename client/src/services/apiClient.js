@@ -1,4 +1,3 @@
-import useUIStore from "@/store/UIStore";
 import useAuthStore from "@/store/AuthStore";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "";
@@ -65,7 +64,7 @@ async function request(method, path, { body, signal, headers, auth = true } = {}
       method,
       headers: {
         Accept: "application/json",
-        "Accept-Language": useUIStore.getState().language,
+        "Accept-Language": "bg",
         ...(body !== undefined && { "Content-Type": "application/json" }),
         ...(accessToken && { Authorization: `Bearer ${accessToken}` }),
         ...headers,

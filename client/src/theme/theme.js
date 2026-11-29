@@ -38,11 +38,11 @@ export const theme = {
     semibold: 600,
   },
   size: {
-    sm: "0.875rem",
-    md: "1rem",
-    lg: "1.125rem",
-    xl: "1.375rem",
-    xxl: "1.75rem",
+    sm: "1.0625rem",
+    md: "1.25rem",
+    lg: "1.4375rem",
+    xl: "1.75rem",
+    xxl: "2.25rem",
     display: "clamp(2rem, 1.4rem + 2.5vw, 3rem)",
   },
   lineHeight: {
@@ -73,8 +73,9 @@ export const theme = {
 
   layout: {
     maxWidth: "72rem",
-    textWidth: "65ch",
-    tapTarget: "2.75rem",
+    textWidth: "60ch",
+    readingWidth: "50rem",
+    tapTarget: "3.25rem",
   },
 };
 
