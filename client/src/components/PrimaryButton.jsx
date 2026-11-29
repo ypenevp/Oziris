@@ -1,6 +1,7 @@
+import Icon from "@/components/Icon";
 import { theme } from "@/theme/theme";
 
-export default function PrimaryButton({ children, loading = false, loadingLabel, type = "submit", onClick }) {
+export default function PrimaryButton({ children, loading = false, loadingLabel, type = "submit", onClick, iconEnd }) {
   return (
     <button
       type={type}
@@ -14,7 +15,7 @@ export default function PrimaryButton({ children, loading = false, loadingLabel,
         justifyContent: "center",
         gap: theme.space.sm,
         width: "100%",
-        minHeight: "3rem",
+        minHeight: "3.5rem",
         paddingInline: theme.space.xl,
         border: 0,
         borderRadius: theme.radius.sm,
@@ -40,6 +41,7 @@ export default function PrimaryButton({ children, loading = false, loadingLabel,
         />
       )}
       {loading && loadingLabel ? loadingLabel : children}
+      {!loading && iconEnd && <Icon name={iconEnd} size="1.15em" />}
     </button>
   );
 }
