@@ -59,7 +59,7 @@ Oziris combines an automated legal-data pipeline with a deterministic rules engi
 | Document | Description |
 | --- | --- |
 | [API Endpoints](docs/api/API_Endpoints.md) | REST API reference for all backend modules: authentication, profile, data collection, rule administration, eligibility, calendar, notifications and simulation. Includes roles, error format and request/response examples. |
-| [Project Presentation](docs/presentation/Oziris_Presentation.html) | Interactive presentation covering the problem, the solution, the main features and the software architecture. Download the file and open it in a browser; use the arrow keys to navigate. |
+| [Project Presentation](docs/presentation/Oziris_Presentationv2.html) | Interactive presentation covering the problem, the solution, the main features and the software architecture. Download the file and open it in a browser; use the arrow keys to navigate. |
 
 ---
 
